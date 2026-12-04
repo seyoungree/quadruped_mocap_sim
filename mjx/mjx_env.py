@@ -6,7 +6,14 @@ from brax import base
 from brax.envs.base import Env, State
 HERE = os.path.dirname(os.path.abspath(__file__))
 CTRL_HZ, ACT_SCALE = 50, 0.5
-TOE_BODIES = ['FL_paw', 'FR_paw', 'RL_foot', 'RR_foot']
+# bodies for the morphology-gap study: same reward, same policy architecture, same training budget
+BODIES = {
+    'dog':      dict(xml='dog_mjx.xml', tables='mjx_tables.npz', toe_bodies=['FL_paw', 'FR_paw', 'RL_foot', 'RR_foot'], ref='ref_{ref}.npz'),
+    'go2':      dict(xml='go2_mjx.xml', tables='go2_tables.npz', toe_sites=['FL_foot', 'FR_foot', 'RL_foot', 'RR_foot'], ref='ref_go2_fourleg_{ref}.npz'),
+    'go2_wb':   dict(xml='go2_mjx.xml', tables='go2_tables.npz', toe_sites=['FL_foot', 'FR_foot', 'RL_foot', 'RR_foot'], ref='ref_go2_wholebody_{ref}.npz'),
+    'go2_s075': dict(xml='go2_s075_mjx.xml', tables='go2_s075_tables.npz', toe_sites=['FL_foot', 'FR_foot', 'RL_foot', 'RR_foot'], ref='ref_go2_s075_fourleg_{ref}.npz'),
+    'go2_s125': dict(xml='go2_s125_mjx.xml', tables='go2_s125_tables.npz', toe_sites=['FL_foot', 'FR_foot', 'RL_foot', 'RR_foot'], ref='ref_go2_s125_fourleg_{ref}.npz'),
+}
 
 
 def quat_rotate_inv(q, v):            # q wxyz, rotate v by q^-1
@@ -21,17 +28,23 @@ def quat_mul(a, b):
 
 
 class DogMimic(Env):
-    def __init__(self, ref='pace', max_steps=200, start_margin=60):
-        self.m = mujoco.MjModel.from_xml_path(HERE + '/dog_mjx.xml'); self.mx = mjx.put_model(self.m)
+    def __init__(self, ref='pace', body='dog', max_steps=200, start_margin=60):
+        B = BODIES[body]; self.body = body
+        self.m = mujoco.MjModel.from_xml_path(HERE + '/' + B['xml']); self.mx = mjx.put_model(self.m)
         self.n_sub = int(round(1 / (self.m.opt.timestep * CTRL_HZ)))
-        T = np.load(HERE + '/mjx_tables.npz'); self.kp, self.kd, self.eff = (jp.array(T[k]) for k in ('kp', 'kd', 'eff'))
+        T = np.load(HERE + '/' + B['tables']); self.kp, self.kd, self.eff = (jp.array(T[k]) for k in ('kp', 'kd', 'eff'))
         self.act_idx = jp.array(T['act_idx']); self.n_act = len(T['act_idx'])
-        R = np.load(HERE + f'/ref_{ref}.npz'); self.ref_qpos, self.ref_qvel, self.ref_rootvel, self.ref_toes = (jp.array(R[k]) for k in ('qpos', 'qvel', 'root_vel', 'toes'))
+        R = np.load(HERE + '/' + B['ref'].format(ref=ref)); self.ref_qpos, self.ref_qvel, self.ref_rootvel, self.ref_toes = (jp.array(R[k]) for k in ('qpos', 'qvel', 'root_vel', 'toes'))
         self.ref_dt = float(R['dt']); self.n_ref = len(R['qpos']); self.max_steps = max_steps; self.start_margin = start_margin
         self.h_ref = float(np.mean(R['qpos'][:, 2]))
-        self.toe_bid = jp.array([mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, b) for b in TOE_BODIES])
-        # toe keypoint = sphere at the paw body's leaf end; approximate with the paw body's lowest geom position offset -> use body pos (small bias)
-        self.n_obs = 3 + 3 + 3 + 60 + 60 + 2 + self.n_act
+        if 'toe_bodies' in B:       # dog: toe keypoint ~ paw body position (small bias)
+            self.toe_bid = jp.array([mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, b) for b in B['toe_bodies']]); self.toe_from = 'body'
+        else:                       # go2: foot sites at the calf end
+            self.toe_bid = jp.array([mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SITE, b) for b in B['toe_sites']]); self.toe_from = 'site'
+        self.nq = self.m.nq - 7
+        self.n_obs = 3 + 3 + 3 + 2 * self.nq + 2 + self.n_act
+
+    def toes(self, d): return d.xpos[self.toe_bid] if self.toe_from == 'body' else d.site_xpos[self.toe_bid]
 
     # --- Brax Env API
     @property
@@ -73,7 +86,7 @@ class DogMimic(Env):
         f1 = f + (1.0 / CTRL_HZ) / self.ref_dt
         rqpos, rqvel, _, rtoes = self._ref_at(f1)
         q, qd, pos, quat = d.qpos[7:], d.qvel[6:], d.qpos[:3], d.qpos[3:7]
-        toes = d.xpos[self.toe_bid]
+        toes = self.toes(d)
         r_pose = jp.exp(-2.0 * jp.sum((q - rqpos[7:]) ** 2)); r_vel = jp.exp(-0.1 * jp.sum((qd - rqvel) ** 2))
         r_ee = jp.exp(-40.0 * jp.sum((toes - rtoes) ** 2))
         qerr = quat_mul(quat, rqpos[3:7] * jp.array([1, -1, -1, -1])); yaw_err = 2 * jp.arccos(jp.clip(jp.abs(qerr[0]), 0, 1))
@@ -90,8 +103,9 @@ class DogMimic(Env):
 
 
 if __name__ == '__main__':
-    import time
-    env = DogMimic(); print('obs', env.observation_size, 'act', env.action_size, 'substeps', env.n_sub)
+    import time, sys
+    body = sys.argv[1] if len(sys.argv) > 1 else 'dog'
+    env = DogMimic(body=body); print(body, 'obs', env.observation_size, 'act', env.action_size, 'substeps', env.n_sub, 'ref frames', env.n_ref, 'h_ref %.3f' % env.h_ref)
     rng = jax.random.PRNGKey(0); t0 = time.time()
     reset = jax.jit(env.reset); step = jax.jit(env.step)
     s = reset(rng); print('reset compiled %.0fs' % (time.time() - t0), 'height', float(s.pipeline_state.qpos[2]))
