@@ -1,0 +1,111 @@
+{
+ "1": {
+  "parent": null,
+  "length_m": null
+ },
+ "0": {
+  "parent": 1,
+  "length_m": 0.0
+ },
+ "2": {
+  "parent": 0,
+  "length_m": 0.19
+ },
+ "3": {
+  "parent": 2,
+  "length_m": 0.2251
+ },
+ "4": {
+  "parent": 3,
+  "length_m": 0.14
+ },
+ "5": {
+  "parent": 4,
+  "length_m": 0.17
+ },
+ "6": {
+  "parent": 2,
+  "length_m": 0.206
+ },
+ "7": {
+  "parent": 6,
+  "length_m": 0.08
+ },
+ "8": {
+  "parent": 7,
+  "length_m": 0.152
+ },
+ "9": {
+  "parent": 8,
+  "length_m": 0.178
+ },
+ "10": {
+  "parent": 9,
+  "length_m": 0.072
+ },
+ "11": {
+  "parent": 2,
+  "length_m": 0.206
+ },
+ "12": {
+  "parent": 11,
+  "length_m": 0.08
+ },
+ "13": {
+  "parent": 12,
+  "length_m": 0.152
+ },
+ "14": {
+  "parent": 13,
+  "length_m": 0.178
+ },
+ "15": {
+  "parent": 14,
+  "length_m": 0.072
+ },
+ "16": {
+  "parent": 0,
+  "length_m": 0.1084
+ },
+ "17": {
+  "parent": 16,
+  "length_m": 0.16
+ },
+ "18": {
+  "parent": 17,
+  "length_m": 0.18
+ },
+ "19": {
+  "parent": 18,
+  "length_m": 0.108
+ },
+ "20": {
+  "parent": 0,
+  "length_m": 0.1084
+ },
+ "21": {
+  "parent": 20,
+  "length_m": 0.16
+ },
+ "22": {
+  "parent": 21,
+  "length_m": 0.18
+ },
+ "23": {
+  "parent": 22,
+  "length_m": 0.108
+ },
+ "24": {
+  "parent": 0,
+  "length_m": 0.0688
+ },
+ "25": {
+  "parent": 24,
+  "length_m": 0.12
+ },
+ "26": {
+  "parent": 25,
+  "length_m": 0.12
+ },
+ "_note": "structure measured (bone-length constancy, 15 clips, 13772 frames, cv<1e-4); anatomical names not in dataset. 1 and 0 coincide; parent of 2/16/20/24 is the pelvis point 0."
+}

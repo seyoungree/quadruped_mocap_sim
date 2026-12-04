@@ -1,0 +1,246 @@
+<?xml version="1.0"?>
+<!-- Dog skeleton: structure measured from AI4Animation dog mocap keypoints; masses/radii/limits are assumptions. -->
+<robot name="dog_wide_mesh_tex">
+  <material name="dogcol"><texture filename="textures/dog_fur.png"/></material>
+  <link name="pelvis">
+    <inertial><origin xyz="-0.033086 -0.000000 -0.044100" rpy="0 0 0"/><mass value="3.93166"/><inertia ixx="0.0210462" ixy="0.0000000" ixz="0.0000003" iyy="0.0192646" iyz="0.0000002" izz="0.0220268"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/pelvis_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/pelvis_col.obj"/></geometry></collision>
+  </link>
+  <link name="lumbar_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="lumbar_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="lumbar">
+    <inertial><origin xyz="0.104415 0.037763 -0.016785" rpy="0 0 0"/><mass value="3.83671"/><inertia ixx="0.0154039" ixy="-0.0070203" ixz="0.0031141" iyy="0.0322499" iyz="0.0011296" izz="0.0343087"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/lumbar_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/lumbar_col.obj"/></geometry></collision>
+  </link>
+  <joint name="lumbar_pitch" type="revolute"><parent link="pelvis"/><child link="lumbar_d1"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.6384" upper="1.1900" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="lumbar_roll" type="revolute"><parent link="lumbar_d1"/><child link="lumbar_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.4295" upper="0.2985" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="lumbar_yaw" type="revolute"><parent link="lumbar_d2"/><child link="lumbar"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.7249" upper="0.4160" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="chest_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="chest_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="chest">
+    <inertial><origin xyz="0.107072 -0.063956 0.005425" rpy="0 0 0"/><mass value="6.68767"/><inertia ixx="0.0364115" ixy="0.0000001" ixz="0.0000007" iyy="0.0587501" iyz="0.0000003" izz="0.0617846"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/chest_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/chest_col.obj"/></geometry></collision>
+  </link>
+  <joint name="chest_pitch" type="revolute"><parent link="lumbar"/><child link="chest_d1"/><origin xyz="0.176651 0.063955 -0.028370" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.0817" upper="1.1026" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="chest_roll" type="revolute"><parent link="chest_d1"/><child link="chest_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.6351" upper="0.7324" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="chest_yaw" type="revolute"><parent link="chest_d2"/><child link="chest"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.6287" upper="1.8159" effort="80.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="neck_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="neck_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="neck">
+    <inertial><origin xyz="0.027473 -0.024664 0.029673" rpy="0 0 0"/><mass value="1.52101"/><inertia ixx="0.0068519" ixy="0.0013340" ixz="-0.0016043" iyy="0.0071388" iyz="0.0014401" izz="0.0066042"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/neck_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/neck_col.obj"/></geometry></collision>
+  </link>
+  <joint name="neck_pitch" type="revolute"><parent link="chest"/><child link="neck_d1"/><origin xyz="0.214144 -0.063955 0.026680" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.9624" upper="1.5128" effort="30.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="neck_roll" type="revolute"><parent link="neck_d1"/><child link="neck_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.1647" upper="0.9584" effort="30.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="neck_yaw" type="revolute"><parent link="neck_d2"/><child link="neck"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.9297" upper="2.0871" effort="30.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="head_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="head_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="head">
+    <inertial><origin xyz="0.024210 -0.047018 0.044740" rpy="0 0 0"/><mass value="1.15102"/><inertia ixx="0.0046152" ixy="0.0003537" ixz="-0.0003612" iyy="0.0041105" iyz="0.0007015" izz="0.0042255"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/head_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/head_col.obj"/></geometry></collision>
+  </link>
+  <joint name="head_pitch" type="revolute"><parent link="neck"/><child link="head_d1"/><origin xyz="0.081196 -0.072918 0.087700" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.7916" upper="0.9531" effort="15.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="head_roll" type="revolute"><parent link="head_d1"/><child link="head_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.8593" upper="1.0033" effort="15.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="head_yaw" type="revolute"><parent link="head_d2"/><child link="head"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.8625" upper="0.7965" effort="15.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FL_shoulder_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_shoulder_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_shoulder">
+    <inertial><origin xyz="0.030236 0.007721 -0.021585" rpy="0 0 0"/><mass value="0.74727"/><inertia ixx="0.0026647" ixy="-0.0001605" ixz="0.0004506" iyy="0.0032540" iyz="0.0001146" izz="0.0029732"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_shoulder_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_shoulder_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FL_shoulder_pitch" type="revolute"><parent link="chest"/><child link="FL_shoulder_d1"/><origin xyz="0.203997 0.036045 -0.015830" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.4282" upper="0.5781" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_shoulder_roll" type="revolute"><parent link="FL_shoulder_d1"/><child link="FL_shoulder_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.2727" upper="0.2272" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_shoulder_yaw" type="revolute"><parent link="FL_shoulder_d2"/><child link="FL_shoulder"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.2475" upper="0.2368" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FL_upper_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_upper_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_upper">
+    <inertial><origin xyz="-0.039716 0.001316 -0.040551" rpy="0 0 0"/><mass value="0.69251"/><inertia ixx="0.0030760" ixy="0.0000331" ixz="-0.0010164" iyy="0.0040694" iyz="0.0000343" izz="0.0030316"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_upper_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_upper_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FL_upper_pitch" type="revolute"><parent link="FL_shoulder"/><child link="FL_upper_d1"/><origin xyz="0.063731 0.016226 -0.045550" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.1129" upper="0.8396" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_upper_roll" type="revolute"><parent link="FL_upper_d1"/><child link="FL_upper_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.3481" upper="0.7493" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_upper_yaw" type="revolute"><parent link="FL_upper_d2"/><child link="FL_upper"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.5631" upper="0.5969" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FL_lower_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_lower_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_lower">
+    <inertial><origin xyz="0.006896 -0.018540 -0.071291" rpy="0 0 0"/><mass value="0.31534"/><inertia ixx="0.0026971" ixy="0.0000256" ixz="0.0000987" iyy="0.0026375" iyz="-0.0002655" izz="0.0016855"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_lower_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_lower_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FL_lower_pitch" type="revolute"><parent link="FL_upper"/><child link="FL_lower_d1"/><origin xyz="-0.106254 0.003562 -0.108630" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.3902" upper="0.9018" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_lower_roll" type="revolute"><parent link="FL_lower_d1"/><child link="FL_lower_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.1780" upper="0.4840" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_lower_yaw" type="revolute"><parent link="FL_lower_d2"/><child link="FL_lower"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.5320" upper="0.8166" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FL_paw_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_paw_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FL_paw">
+    <inertial><origin xyz="0.017017 -0.004142 -0.035808" rpy="0 0 0"/><mass value="0.11162"/><inertia ixx="0.0015959" ixy="0.0000038" ixz="0.0000325" iyy="0.0016105" iyz="-0.0000079" izz="0.0015429"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_paw_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_paw_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FL_paw_pitch" type="revolute"><parent link="FL_lower"/><child link="FL_paw_d1"/><origin xyz="0.016575 -0.044601 -0.171520" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.8727" upper="1.9942" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_paw_roll" type="revolute"><parent link="FL_paw_d1"/><child link="FL_paw_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.8235" upper="0.4926" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FL_paw_yaw" type="revolute"><parent link="FL_paw_d2"/><child link="FL_paw"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-1.0885" upper="0.5477" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FR_shoulder_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_shoulder_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_shoulder">
+    <inertial><origin xyz="0.009960 -0.030990 -0.019520" rpy="0 0 0"/><mass value="0.74800"/><inertia ixx="0.0032292" ixy="0.0002121" ixz="0.0001337" iyy="0.0026339" iyz="-0.0004170" izz="0.0030336"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_shoulder_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_shoulder_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FR_shoulder_pitch" type="revolute"><parent link="chest"/><child link="FR_shoulder_d1"/><origin xyz="0.177931 -0.163955 0.001300" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.4361" upper="0.2701" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_shoulder_roll" type="revolute"><parent link="FR_shoulder_d1"/><child link="FR_shoulder_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.4732" upper="0.4092" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_shoulder_yaw" type="revolute"><parent link="FR_shoulder_d2"/><child link="FR_shoulder"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.2320" upper="0.6604" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FR_upper_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_upper_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_upper">
+    <inertial><origin xyz="-0.035496 -0.003266 -0.044216" rpy="0 0 0"/><mass value="0.69321"/><inertia ixx="0.0032775" ixy="-0.0000721" ixz="-0.0009907" iyy="0.0040658" iyz="-0.0000900" izz="0.0028393"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_upper_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_upper_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FR_upper_pitch" type="revolute"><parent link="FR_shoulder"/><child link="FR_upper_d1"/><origin xyz="0.020914 -0.065355 -0.041150" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.1727" upper="1.2248" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_upper_roll" type="revolute"><parent link="FR_upper_d1"/><child link="FR_upper_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.0758" upper="0.5293" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_upper_yaw" type="revolute"><parent link="FR_upper_d2"/><child link="FR_upper"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.3451" upper="1.6750" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FR_lower_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_lower_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_lower">
+    <inertial><origin xyz="0.012318 -0.009348 -0.072351" rpy="0 0 0"/><mass value="0.31530"/><inertia ixx="0.0026760" ixy="0.0000232" ixz="0.0001790" iyy="0.0026890" iyz="-0.0001360" izz="0.0016549"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_lower_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_lower_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FR_lower_pitch" type="revolute"><parent link="FR_upper"/><child link="FR_lower_d1"/><origin xyz="-0.095024 -0.008601 -0.118330" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.6172" upper="2.7340" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_lower_roll" type="revolute"><parent link="FR_lower_d1"/><child link="FR_lower_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.6848" upper="1.2150" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_lower_yaw" type="revolute"><parent link="FR_lower_d2"/><child link="FR_lower"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.3187" upper="0.5816" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="FR_paw_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_paw_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="FR_paw">
+    <inertial><origin xyz="0.013962 0.000929 -0.037318" rpy="0 0 0"/><mass value="0.11159"/><inertia ixx="0.0016009" ixy="-0.0000007" ixz="0.0000278" iyy="0.0016113" iyz="0.0000019" izz="0.0015369"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_paw_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_paw_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FR_paw_pitch" type="revolute"><parent link="FR_lower"/><child link="FR_paw_d1"/><origin xyz="0.029626 -0.022514 -0.174070" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.9957" upper="1.5350" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_paw_roll" type="revolute"><parent link="FR_paw_d1"/><child link="FR_paw_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.7470" upper="1.1053" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="FR_paw_yaw" type="revolute"><parent link="FR_paw_d2"/><child link="FR_paw"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.5741" upper="1.3632" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RL_thigh_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_thigh_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_thigh">
+    <inertial><origin xyz="0.022461 0.019163 -0.038001" rpy="0 0 0"/><mass value="1.27126"/><inertia ixx="0.0063173" ixy="-0.0007395" ixz="0.0014627" iyy="0.0065507" iyz="0.0012504" izz="0.0047034"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_thigh_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_thigh_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RL_thigh_pitch" type="revolute"><parent link="pelvis"/><child link="RL_thigh_d1"/><origin xyz="-0.057973 0.100000 -0.088200" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.2174" upper="0.6747" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_thigh_roll" type="revolute"><parent link="RL_thigh_d1"/><child link="RL_thigh_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.6941" upper="0.8275" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_thigh_yaw" type="revolute"><parent link="RL_thigh_d2"/><child link="RL_thigh"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.5776" upper="0.2824" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RL_shin_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_shin_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_shin">
+    <inertial><origin xyz="-0.052958 0.001734 -0.042879" rpy="0 0 0"/><mass value="0.35288"/><inertia ixx="0.0021175" ixy="0.0000239" ixz="-0.0005935" iyy="0.0028501" iyz="0.0000196" izz="0.0023704"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_shin_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_shin_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RL_shin_pitch" type="revolute"><parent link="RL_thigh"/><child link="RL_shin_d1"/><origin xyz="0.074588 0.063804 -0.126350" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.1907" upper="1.7644" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_shin_roll" type="revolute"><parent link="RL_shin_d1"/><child link="RL_shin_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.7113" upper="0.2546" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_shin_yaw" type="revolute"><parent link="RL_shin_d2"/><child link="RL_shin"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.2568" upper="0.9990" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RL_foot_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_foot_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RL_foot">
+    <inertial><origin xyz="0.000941 0.008289 -0.056539" rpy="0 0 0"/><mass value="0.14315"/><inertia ixx="0.0017429" ixy="-0.0000005" ixz="0.0000034" iyy="0.0017385" iyz="0.0000302" izz="0.0015372"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_foot_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_foot_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RL_foot_pitch" type="revolute"><parent link="RL_shin"/><child link="RL_foot_d1"/><origin xyz="-0.139873 0.004583 -0.113210" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.4450" upper="0.7459" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_foot_roll" type="revolute"><parent link="RL_foot_d1"/><child link="RL_foot_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.2379" upper="0.5253" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RL_foot_yaw" type="revolute"><parent link="RL_foot_d2"/><child link="RL_foot"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.4825" upper="1.7358" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RR_thigh_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_thigh_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_thigh">
+    <inertial><origin xyz="0.034306 0.000828 -0.033822" rpy="0 0 0"/><mass value="1.27398"/><inertia ixx="0.0051746" ixy="-0.0000478" ixz="0.0019876" iyy="0.0071909" iyz="0.0000479" izz="0.0052340"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_thigh_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_thigh_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RR_thigh_pitch" type="revolute"><parent link="pelvis"/><child link="RR_thigh_d1"/><origin xyz="-0.042059 -0.100000 -0.072760" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.9203" upper="0.9478" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_thigh_roll" type="revolute"><parent link="RR_thigh_d1"/><child link="RR_thigh_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.5091" upper="0.3205" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_thigh_yaw" type="revolute"><parent link="RR_thigh_d2"/><child link="RR_thigh"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.5296" upper="0.3758" effort="70.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RR_shin_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_shin_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_shin">
+    <inertial><origin xyz="-0.031983 -0.027016 -0.053782" rpy="0 0 0"/><mass value="0.35273"/><inertia ixx="0.0025831" ixy="-0.0002259" ixz="-0.0004494" iyy="0.0026594" iyz="-0.0003798" izz="0.0020942"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_shin_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_shin_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RR_shin_pitch" type="revolute"><parent link="RR_thigh"/><child link="RR_shin_d1"/><origin xyz="0.113973 0.002702 -0.112260" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.7823" upper="1.7341" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_shin_roll" type="revolute"><parent link="RR_shin_d1"/><child link="RR_shin_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.6885" upper="0.8750" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_shin_yaw" type="revolute"><parent link="RR_shin_d2"/><child link="RR_shin"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.8101" upper="0.3000" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="RR_foot_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_foot_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="RR_foot">
+    <inertial><origin xyz="0.001827 -0.004513 -0.056946" rpy="0 0 0"/><mass value="0.14318"/><inertia ixx="0.0017428" ixy="0.0000005" ixz="0.0000067" iyy="0.0017417" iyz="-0.0000165" izz="0.0015343"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_foot_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_foot_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RR_foot_pitch" type="revolute"><parent link="RR_shin"/><child link="RR_foot_d1"/><origin xyz="-0.084443 -0.071371 -0.142040" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.5672" upper="0.6606" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_foot_roll" type="revolute"><parent link="RR_foot_d1"/><child link="RR_foot_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-0.4713" upper="1.4851" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="RR_foot_yaw" type="revolute"><parent link="RR_foot_d2"/><child link="RR_foot"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-1.9537" upper="0.5643" effort="50.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="tail1_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="tail1_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="tail1">
+    <inertial><origin xyz="-0.020054 -0.025713 -0.038338" rpy="0 0 0"/><mass value="0.17434"/><inertia ixx="0.0017985" ixy="-0.0000612" ixz="-0.0000914" iyy="0.0017679" iyz="-0.0001171" izz="0.0016717"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail1_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail1_col.obj"/></geometry></collision>
+  </link>
+  <joint name="tail1_pitch" type="revolute"><parent link="pelvis"/><child link="tail1_d1"/><origin xyz="-0.066172 -0.013442 -0.012940" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.6687" upper="2.5718" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="tail1_roll" type="revolute"><parent link="tail1_d1"/><child link="tail1_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.6529" upper="1.5619" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="tail1_yaw" type="revolute"><parent link="tail1_d2"/><child link="tail1"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-2.2806" upper="1.4285" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="tail2_d1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="tail2_d2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.01"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <link name="tail2">
+    <inertial><origin xyz="-0.011735 -0.025995 -0.031293" rpy="0 0 0"/><mass value="0.07748"/><inertia ixx="0.0016110" ixy="-0.0000185" ixz="-0.0000223" iyy="0.0015784" iyz="-0.0000494" izz="0.0015600"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail2_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail2_col.obj"/></geometry></collision>
+  </link>
+  <joint name="tail2_pitch" type="revolute"><parent link="tail1"/><child link="tail2_d1"/><origin xyz="-0.047850 -0.061273 -0.091410" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.2558" upper="2.9420" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="tail2_roll" type="revolute"><parent link="tail2_d1"/><child link="tail2_d2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-1.2702" upper="1.1788" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <joint name="tail2_yaw" type="revolute"><parent link="tail2_d2"/><child link="tail2"/><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-2.4115" upper="1.3891" effort="5.0" velocity="40"/><dynamics damping="0.2" friction="0.0"/></joint>
+  <link name="nose">
+    <inertial><origin xyz="0.000000 -0.000001 0.000000" rpy="0 0 0"/><mass value="0.02989"/><inertia ixx="0.0015056" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015056" iyz="0.0000000" izz="0.0015056"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/nose_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/nose_col.obj"/></geometry></collision>
+  </link>
+  <joint name="nose_fixed" type="fixed"><parent link="head"/><child link="nose"/><origin xyz="0.059265 -0.115099 0.110180" rpy="0 0 0"/></joint>
+  <link name="FL_toe">
+    <inertial><origin xyz="0.000000 -0.000001 0.000000" rpy="0 0 0"/><mass value="0.07861"/><inertia ixx="0.0015215" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015340" iyz="0.0000000" izz="0.0015365"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_toe_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FL_toe_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FL_toe_fixed" type="fixed"><parent link="FL_paw"/><child link="FL_toe"/><origin xyz="0.030736 -0.007476 -0.064690" rpy="0 0 0"/></joint>
+  <link name="FR_toe">
+    <inertial><origin xyz="0.000000 -0.000001 0.000000" rpy="0 0 0"/><mass value="0.07861"/><inertia ixx="0.0015215" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015340" iyz="0.0000000" izz="0.0015365"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_toe_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/FR_toe_col.obj"/></geometry></collision>
+  </link>
+  <joint name="FR_toe_fixed" type="fixed"><parent link="FR_paw"/><child link="FR_toe"/><origin xyz="0.025231 0.001683 -0.067410" rpy="0 0 0"/></joint>
+  <link name="RL_toe">
+    <inertial><origin xyz="0.000000 -0.000001 0.000000" rpy="0 0 0"/><mass value="0.07861"/><inertia ixx="0.0015215" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015340" iyz="0.0000000" izz="0.0015365"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_toe_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RL_toe_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RL_toe_fixed" type="fixed"><parent link="RL_foot"/><child link="RL_toe"/><origin xyz="0.001774 0.015664 -0.106840" rpy="0 0 0"/></joint>
+  <link name="RR_toe">
+    <inertial><origin xyz="0.000000 -0.000001 0.000000" rpy="0 0 0"/><mass value="0.07861"/><inertia ixx="0.0015215" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015340" iyz="0.0000000" izz="0.0015365"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_toe_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/RR_toe_col.obj"/></geometry></collision>
+  </link>
+  <joint name="RR_toe_fixed" type="fixed"><parent link="RR_foot"/><child link="RR_toe"/><origin xyz="0.003453 -0.008523 -0.107610" rpy="0 0 0"/></joint>
+  <link name="tail_tip">
+    <inertial><origin xyz="0.000000 -0.000000 0.000000" rpy="0 0 0"/><mass value="0.00374"/><inertia ixx="0.0015002" ixy="-0.0000000" ixz="0.0000000" iyy="0.0015002" iyz="0.0000000" izz="0.0015002"/></inertial>
+    <visual><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail_tip_vis_tex.obj"/></geometry><material name="dogcol"/></visual>
+    <collision><origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/><geometry><mesh filename="meshes/tail_tip_col.obj"/></geometry></collision>
+  </link>
+  <joint name="tail_tip_fixed" type="fixed"><parent link="tail2"/><child link="tail_tip"/><origin xyz="-0.033273 -0.073687 -0.088680" rpy="0 0 0"/></joint>
+</robot>
