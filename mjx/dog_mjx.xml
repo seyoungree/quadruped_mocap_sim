@@ -1,0 +1,399 @@
+<mujoco model="dog_mjx">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast" iterations="4" ls_iterations="8">
+    <flag eulerdamp="disable"/>
+  </option>
+  <default>
+    <geom contype="1" conaffinity="0" friction="1.0 0.005 0.0001" solref="0.01 1" solimp="0.9 0.95 0.001"/>
+    <joint armature="0.01" frictionloss="0.0"/>
+  </default>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1"/>
+    <geom name="floor" type="plane" size="0 0 1" contype="0" conaffinity="1" rgba="0.8 0.8 0.85 1"/>
+    <body name="pelvis" pos="0 0 0.5">
+      <freejoint name="root"/>
+      <inertial pos="-0.033086 0.000000 -0.044100" mass="5.28529" diaginertia="0.0567398 0.029262 0.0533016"/>
+
+    <geom size="0.083086 0.15 0.0941" pos="-0.033086 0 -0.0441" type="box" rgba="0.72 0.55 0.36 1"/>
+    <body name="lumbar_d1">
+      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+      <joint name="lumbar_pitch" range="-0.6384 1.19" actuatorfrcrange="-80 80" damping="0.2" axis="0 1 0"/>
+      <body name="lumbar_d2">
+        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+        <joint name="lumbar_roll" range="-0.4295 0.2985" actuatorfrcrange="-80 80" damping="0.2" axis="1 0 0"/>
+        <body name="lumbar">
+          <inertial pos="0.088326 0.031978 -0.014185" quat="0.25477 0.555338 0.515998 0.600366" mass="2.06875" diaginertia="0.00990881 0.00990871 0.00587018"/>
+          <joint name="lumbar_yaw" range="-0.7249 0.416" actuatorfrcrange="-80 80" damping="0.2"/>
+          <geom size="0.065 0.095" pos="0.088326 0.031978 -0.014185" quat="0.652183 -0.258059 0.712785 2.2271e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.065" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.065" pos="0.176651 0.063955 -0.02837" rgba="0.72 0.55 0.36 1"/>
+          <body name="chest_d1" pos="0.176651 0.063955 -0.02837">
+            <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+            <joint name="chest_pitch" range="-1.0817 1.1026" actuatorfrcrange="-80 80" damping="0.2" axis="0 1 0"/>
+            <body name="chest_d2">
+              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+              <joint name="chest_roll" range="-0.6351 0.7324" actuatorfrcrange="-80 80" damping="0.2" axis="1 0 0"/>
+              <body name="chest">
+                <inertial pos="0.107072 -0.063955 0.005425" quat="0 0.707107 0 0.707107" mass="9.7889" diaginertia="0.176111 0.114123 0.106575"/>
+                <joint name="chest_yaw" range="-0.6287 1.8159" actuatorfrcrange="-80 80" damping="0.2"/>
+                <geom size="0.167072 0.16 0.081255" pos="0.107072 -0.063955 0.005425" type="box" rgba="0.72 0.55 0.36 1"/>
+                <body name="neck_d1" pos="0.214144 -0.063955 0.02668">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                  <joint name="neck_pitch" range="-0.9624 1.5128" actuatorfrcrange="-30 30" damping="0.2" axis="0 1 0"/>
+                  <body name="neck_d2">
+                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                    <joint name="neck_roll" range="-1.1647 0.9584" actuatorfrcrange="-30 30" damping="0.2" axis="1 0 0"/>
+                    <body name="neck">
+                      <inertial pos="0.040598 -0.036459 0.04385" quat="0.494652 0.427252 -0.0650714 0.754016" mass="0.71678" diaginertia="0.00303366 0.0030336 0.00222574"/>
+                      <joint name="neck_yaw" range="-0.9297 2.0871" actuatorfrcrange="-30 30" damping="0.2"/>
+                      <geom size="0.045 0.07" pos="0.040598 -0.036459 0.04385" quat="0.90178 0.288777 0.321561 2.79436e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.045" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.045" pos="0.081196 -0.072918 0.0877" rgba="0.72 0.55 0.36 1"/>
+                      <body name="head_d1" pos="0.081196 -0.072918 0.0877">
+                        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                        <joint name="head_pitch" range="-0.7916 0.9531" actuatorfrcrange="-15 15" damping="0.2" axis="0 1 0"/>
+                        <body name="head_d2">
+                          <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                          <joint name="head_roll" range="-0.8593 1.0033" actuatorfrcrange="-15 15" damping="0.2" axis="1 0 0"/>
+                          <body name="head">
+                            <inertial pos="0.033368 -0.0648029 0.0620338" quat="0.869773 0.412288 0.0772051 0.25991" mass="1.19814" diaginertia="0.00722656 0.00722645 0.00440556"/>
+                            <joint name="head_yaw" range="-0.8625 0.7965" actuatorfrcrange="-15 15" damping="0.2"/>
+                            <geom size="0.05 0.085" pos="0.029633 -0.057549 0.05509" quat="0.907778 0.372919 0.192019 4.73812e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.05" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.05" pos="0.059265 -0.115099 0.11018" rgba="0.72 0.55 0.36 1"/>
+                            <frame pos="0.059265 -0.115099 0.11018">
+                              <geom size="0.04" rgba="0.72 0.55 0.36 1"/>
+                            </frame>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+                <body name="FL_shoulder_d1" pos="0.203997 0.036045 -0.01583">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                  <joint name="FL_shoulder_pitch" range="-0.4282 0.5781" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+                  <body name="FL_shoulder_d2">
+                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                    <joint name="FL_shoulder_roll" range="-0.2727 0.2272" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+                    <body name="FL_shoulder">
+                      <inertial pos="0.031865 0.008113 -0.022775" quat="0.0736472 0.813021 0.351252 0.45847" mass="0.37755" diaginertia="0.00185238 0.00185234 0.00180208"/>
+                      <joint name="FL_shoulder_yaw" range="-0.2475 0.2368" actuatorfrcrange="-70 70" damping="0.2"/>
+                      <geom size="0.04 0.04" pos="0.031865 0.008113 -0.022775" quat="0.464011 -0.218567 0.858442 -6.24686e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.04" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.04" pos="0.063731 0.016226 -0.04555" rgba="0.72 0.55 0.36 1"/>
+                      <body name="FL_upper_d1" pos="0.063731 0.016226 -0.04555">
+                        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                        <joint name="FL_upper_pitch" range="-1.1129 0.8396" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+                        <body name="FL_upper_d2">
+                          <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                          <joint name="FL_upper_roll" range="-0.3481 0.7493" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+                          <body name="FL_upper">
+                            <inertial pos="-0.053127 0.001781 -0.054315" quat="0.870038 -0.117266 0.359034 -0.316824" mass="0.58142" diaginertia="0.00285205 0.00285194 0.0019651"/>
+                            <joint name="FL_upper_yaw" range="-0.5631 0.5969" actuatorfrcrange="-70 70" damping="0.2"/>
+                            <geom size="0.04 0.076" pos="-0.053127 0.001781 -0.054315" quat="0.377699 -0.0310197 -0.925409 -1.22158e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.04" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.04" pos="-0.106254 0.003562 -0.10863" rgba="0.72 0.55 0.36 1"/>
+                            <body name="FL_lower_d1" pos="-0.106254 0.003562 -0.10863">
+                              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                              <joint name="FL_lower_pitch" range="-1.3902 0.9018" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                              <body name="FL_lower_d2">
+                                <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                <joint name="FL_lower_roll" range="-1.178 0.484" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                                <body name="FL_lower">
+                                  <inertial pos="0.008288 -0.0223 -0.08576" quat="0.980147 -0.118175 -0.0649982 -0.145334" mass="0.29877" diaginertia="0.00234743 0.00234733 0.00161713"/>
+                                  <joint name="FL_lower_yaw" range="-0.532 0.8166" actuatorfrcrange="-50 50" damping="0.2"/>
+                                  <geom size="0.028 0.089" pos="0.008288 -0.0223 -0.08576" quat="0.134889 0.928796 0.345171 -1.69329e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                                  <geom size="0.028" rgba="0.72 0.55 0.36 1"/>
+                                  <geom size="0.028" pos="0.016575 -0.044601 -0.17152" rgba="0.72 0.55 0.36 1"/>
+                                  <body name="FL_paw_d1" pos="0.016575 -0.044601 -0.17152">
+                                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                    <joint name="FL_paw_pitch" range="-0.8727 1.9942" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                                    <body name="FL_paw_d2">
+                                      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                      <joint name="FL_paw_roll" range="-0.8235 0.4926" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                                      <body name="FL_paw">
+                                        <inertial pos="0.0199493 -0.00485233 -0.0419873" quat="0.972551 -0.0658978 -0.215723 0.0571395" mass="0.12368" diaginertia="0.0030908 0.00309073 0.00303016"/>
+                                        <joint name="FL_paw_yaw" range="-1.0885 0.5477" actuatorfrcrange="-50 50" damping="0.2"/>
+                                        <geom size="0.022 0.036005" pos="0.015368 -0.003738 -0.032345" quat="0.225441 0.230247 0.946659 1.05365e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                                        <geom size="0.022" rgba="0.72 0.55 0.36 1"/>
+                                        <geom size="0.022" pos="0.030736 -0.007476 -0.06469" rgba="0.72 0.55 0.36 1"/>
+                                        <frame pos="0.030736 -0.007476 -0.06469">
+                                          <geom size="0.025" rgba="0.72 0.55 0.36 1"/>
+                                        </frame>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+                <body name="FR_shoulder_d1" pos="0.177931 -0.163955 0.0013">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                  <joint name="FR_shoulder_pitch" range="-0.4361 0.2701" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+                  <body name="FR_shoulder_d2">
+                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                    <joint name="FR_shoulder_roll" range="-0.4732 0.4092" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+                    <body name="FR_shoulder">
+                      <inertial pos="0.010457 -0.032677 -0.020575" quat="0.489718 0.852954 0.172205 0.0546872" mass="0.37759" diaginertia="0.00185246 0.00185245 0.00180198"/>
+                      <joint name="FR_shoulder_yaw" range="-0.232 0.6604" actuatorfrcrange="-70 70" damping="0.2"/>
+                      <geom size="0.04 0.040005" pos="0.010457 -0.032677 -0.020575" quat="0.492799 0.828744 0.265203 -3.21364e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.04" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.04" pos="0.020914 -0.065355 -0.04115" rgba="0.72 0.55 0.36 1"/>
+                      <body name="FR_upper_d1" pos="0.020914 -0.065355 -0.04115">
+                        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                        <joint name="FR_upper_pitch" range="-2.1727 1.2248" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+                        <body name="FR_upper_d2">
+                          <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                          <joint name="FR_upper_roll" range="-1.0758 0.5293" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+                          <body name="FR_upper">
+                            <inertial pos="-0.047512 -0.004301 -0.059165" quat="0.650668 0.219191 0.250438 0.682544" mass="0.58145" diaginertia="0.00285214 0.00285208 0.00196518"/>
+                            <joint name="FR_upper_yaw" range="-0.3451 1.675" actuatorfrcrange="-70 70" damping="0.2"/>
+                            <geom size="0.04 0.076005" pos="-0.047512 -0.004301 -0.059165" quat="0.332821 0.085011 -0.93915 2.04981e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.04" rgba="0.72 0.55 0.36 1"/>
+                            <geom size="0.04" pos="-0.095024 -0.008601 -0.11833" rgba="0.72 0.55 0.36 1"/>
+                            <body name="FR_lower_d1" pos="-0.095024 -0.008601 -0.11833">
+                              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                              <joint name="FR_lower_pitch" range="-1.6172 2.734" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                              <body name="FR_lower_d2">
+                                <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                <joint name="FR_lower_roll" range="-0.6848 1.215" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                                <body name="FR_lower">
+                                  <inertial pos="0.014813 -0.011257 -0.087035" quat="0.858847 -0.0970963 -0.0402428 0.501332" mass="0.29878" diaginertia="0.00234749 0.00234743 0.00161708"/>
+                                  <joint name="FR_lower_yaw" range="-0.3187 0.5816" actuatorfrcrange="-50 50" damping="0.2"/>
+                                  <geom size="0.028 0.089" pos="0.014813 -0.011257 -0.087035" quat="0.105104 0.601703 0.791775 -9.17812e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                                  <geom size="0.028" rgba="0.72 0.55 0.36 1"/>
+                                  <geom size="0.028" pos="0.029626 -0.022514 -0.17407" rgba="0.72 0.55 0.36 1"/>
+                                  <body name="FR_paw_d1" pos="0.029626 -0.022514 -0.17407">
+                                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                    <joint name="FR_paw_pitch" range="-0.9957 1.535" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                                    <body name="FR_paw_d2">
+                                      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                                      <joint name="FR_paw_roll" range="-0.747 1.1053" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                                      <body name="FR_paw">
+                                        <inertial pos="0.0163762 0.00109273 -0.0437535" quat="0.944537 -0.0385193 -0.174399 0.275592" mass="0.12367" diaginertia="0.00309079 0.00309074 0.00303015"/>
+                                        <joint name="FR_paw_yaw" range="-0.5741 1.3632" actuatorfrcrange="-50 50" damping="0.2"/>
+                                        <geom size="0.022 0.036" pos="0.012615 0.000842 -0.033705" quat="0.178478 -0.0655006 0.981761 -6.97489e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                                        <geom size="0.022" rgba="0.72 0.55 0.36 1"/>
+                                        <geom size="0.022" pos="0.025231 0.001683 -0.06741" rgba="0.72 0.55 0.36 1"/>
+                                        <frame pos="0.025231 0.001683 -0.06741">
+                                          <geom size="0.025" rgba="0.72 0.55 0.36 1"/>
+                                        </frame>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="RL_thigh_d1" pos="-0.057973 0.1 -0.0882">
+      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+      <joint name="RL_thigh_pitch" range="-1.2174 0.6747" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+      <body name="RL_thigh_d2">
+        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+        <joint name="RL_thigh_roll" range="-0.6941 0.8275" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+        <body name="RL_thigh">
+          <inertial pos="0.037294 0.031902 -0.063175" quat="0.43266 -0.122716 -0.300132 0.841229" mass="1.00286" diaginertia="0.00426614 0.00426605 0.00275361"/>
+          <joint name="RL_thigh_yaw" range="-0.5776 0.2824" actuatorfrcrange="-70 70" damping="0.2"/>
+          <geom size="0.05 0.08" pos="0.037294 0.031902 -0.063175" quat="0.324263 -0.614911 0.718845 -2.85568e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.05" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.05" pos="0.074588 0.063804 -0.12635" rgba="0.72 0.55 0.36 1"/>
+          <body name="RL_shin_d1" pos="0.074588 0.063804 -0.12635">
+            <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+            <joint name="RL_shin_pitch" range="-1.1907 1.7644" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+            <body name="RL_shin_d2">
+              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+              <joint name="RL_shin_roll" range="-0.7113 0.2546" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+              <body name="RL_shin">
+                <inertial pos="-0.069937 0.002291 -0.056605" quat="-0.29119 0.402938 -0.152287 0.8542" mass="0.35043" diaginertia="0.00252508 0.00252505 0.00165766"/>
+                <joint name="RL_shin_yaw" range="-0.2568 0.999" actuatorfrcrange="-50 50" damping="0.2"/>
+                <geom size="0.03 0.090005" pos="-0.069937 0.002291 -0.056605" quat="0.430741 -0.0295533 -0.901991 -1.95742e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.03" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.03" pos="-0.139873 0.004583 -0.11321" rgba="0.72 0.55 0.36 1"/>
+                <body name="RL_foot_d1" pos="-0.139873 0.004583 -0.11321">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                  <joint name="RL_foot_pitch" range="-2.445 0.7459" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                  <body name="RL_foot_d2">
+                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                    <joint name="RL_foot_roll" range="-1.2379 0.5253" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                    <body name="RL_foot">
+                      <inertial pos="0.00109867 0.00970103 -0.0661682" quat="0.811645 0.0545083 -0.0489334 0.579541" mass="0.1545" diaginertia="0.00321968 0.00321957 0.00303766"/>
+                      <joint name="RL_foot_yaw" range="-0.4825 1.7358" actuatorfrcrange="-50 50" damping="0.2"/>
+                      <geom size="0.022 0.054" pos="0.000887 0.007832 -0.05342" quat="0.0731827 -0.990982 0.112247 7.4401e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.022" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.022" pos="0.001774 0.015664 -0.10684" rgba="0.72 0.55 0.36 1"/>
+                      <frame pos="0.001774 0.015664 -0.10684">
+                        <geom size="0.025" rgba="0.72 0.55 0.36 1"/>
+                      </frame>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="RR_thigh_d1" pos="-0.042059 -0.1 -0.07276">
+      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+      <joint name="RR_thigh_pitch" range="-0.9203 0.9478" actuatorfrcrange="-70 70" damping="0.2" axis="0 1 0"/>
+      <body name="RR_thigh_d2">
+        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+        <joint name="RR_thigh_roll" range="-0.5091 0.3205" actuatorfrcrange="-70 70" damping="0.2" axis="1 0 0"/>
+        <body name="RR_thigh">
+          <inertial pos="0.056987 0.001351 -0.05613" quat="-0.141429 0.866096 -0.317322 0.359419" mass="1.00287" diaginertia="0.00426625 0.00426621 0.00275363"/>
+          <joint name="RR_thigh_yaw" range="-0.5296 0.3758" actuatorfrcrange="-70 70" damping="0.2"/>
+          <geom size="0.05 0.08" pos="0.056987 0.001351 -0.05613" quat="0.386244 -0.0218637 0.922137 1.28721e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.05" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.05" pos="0.113973 0.002702 -0.11226" rgba="0.72 0.55 0.36 1"/>
+          <body name="RR_shin_d1" pos="0.113973 0.002702 -0.11226">
+            <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+            <joint name="RR_shin_pitch" range="-0.7823 1.7341" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+            <body name="RR_shin_d2">
+              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+              <joint name="RR_shin_roll" range="-0.6885 0.875" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+              <body name="RR_shin">
+                <inertial pos="-0.042222 -0.035685 -0.07102" quat="0.890982 -0.114252 0.303955 0.317347" mass="0.35042" diaginertia="0.00252503 0.00252494 0.00165764"/>
+                <joint name="RR_shin_yaw" range="-0.8101 0.3" actuatorfrcrange="-50 50" damping="0.2"/>
+                <geom size="0.03 0.09" pos="-0.042222 -0.035685 -0.07102" quat="0.324721 0.610533 -0.722361 -7.46213e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.03" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.03" pos="-0.084443 -0.071371 -0.14204" rgba="0.72 0.55 0.36 1"/>
+                <body name="RR_foot_d1" pos="-0.084443 -0.071371 -0.14204">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                  <joint name="RR_foot_pitch" range="-2.5672 0.6606" actuatorfrcrange="-50 50" damping="0.2" axis="0 1 0"/>
+                  <body name="RR_foot_d2">
+                    <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+                    <joint name="RR_foot_roll" range="-0.4713 1.4851" actuatorfrcrange="-50 50" damping="0.2" axis="1 0 0"/>
+                    <body name="RR_foot">
+                      <inertial pos="0.00213887 -0.00527802 -0.0666442" quat="0.895754 -0.0425783 0.00314682 0.442495" mass="0.15451" diaginertia="0.00321972 0.00321963 0.00303767"/>
+                      <joint name="RR_foot_yaw" range="-1.9537 0.5643" actuatorfrcrange="-50 50" damping="0.2"/>
+                      <geom size="0.022 0.054" pos="0.001727 -0.004261 -0.053805" quat="0.0426115 0.925982 0.375156 1.74051e-07" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.022" rgba="0.72 0.55 0.36 1"/>
+                      <geom size="0.022" pos="0.003453 -0.008523 -0.10761" rgba="0.72 0.55 0.36 1"/>
+                      <frame pos="0.003453 -0.008523 -0.10761">
+                        <geom size="0.025" rgba="0.72 0.55 0.36 1"/>
+                      </frame>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="tail1_d1" pos="-0.066172 -0.013442 -0.01294">
+      <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+      <joint name="tail1_pitch" range="-1.6687 2.5718" actuatorfrcrange="-5 5" damping="0.2" axis="0 1 0"/>
+      <body name="tail1_d2">
+        <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+        <joint name="tail1_roll" range="-1.6529 1.5619" actuatorfrcrange="-5 5" damping="0.2" axis="1 0 0"/>
+        <body name="tail1">
+          <inertial pos="-0.023925 -0.030636 -0.045705" quat="0.884756 -0.327344 0.109669 -0.313089" mass="0.10383" diaginertia="0.00163501 0.00163493 0.00152076"/>
+          <joint name="tail1_yaw" range="-2.2806 1.4285" actuatorfrcrange="-5 5" damping="0.2"/>
+          <geom size="0.02 0.06" pos="-0.023925 -0.030636 -0.045705" quat="0.34514 0.739717 -0.577665 5.26499e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.02" rgba="0.72 0.55 0.36 1"/>
+          <geom size="0.02" pos="-0.04785 -0.061273 -0.09141" rgba="0.72 0.55 0.36 1"/>
+          <body name="tail2_d1" pos="-0.04785 -0.061273 -0.09141">
+            <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+            <joint name="tail2_pitch" range="-1.2558 2.942" actuatorfrcrange="-5 5" damping="0.2" axis="0 1 0"/>
+            <body name="tail2_d2">
+              <inertial pos="0 0 0" mass="0.02" diaginertia="0.005 0.005 0.005"/>
+              <joint name="tail2_roll" range="-1.2702 1.1788" actuatorfrcrange="-5 5" damping="0.2" axis="1 0 0"/>
+              <body name="tail2">
+                <inertial pos="-0.0177715 -0.0393555 -0.0473637" quat="0.907981 -0.35441 0.0702881 -0.212186" mass="0.05983" diaginertia="0.00308393 0.00308388 0.00300646"/>
+                <joint name="tail2_yaw" range="-2.4115 1.3891" actuatorfrcrange="-5 5" damping="0.2"/>
+                <geom size="0.015 0.06" pos="-0.016637 -0.036843 -0.04434" quat="0.361266 0.849839 -0.383746 7.94219e-08" type="capsule" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.015" rgba="0.72 0.55 0.36 1"/>
+                <geom size="0.015" pos="-0.033273 -0.073687 -0.08868" rgba="0.72 0.55 0.36 1"/>
+                <frame pos="-0.033273 -0.073687 -0.08868">
+                  <geom size="0.012" rgba="0.72 0.55 0.36 1"/>
+                </frame>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="lumbar_pitch" joint="lumbar_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="lumbar_roll" joint="lumbar_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="lumbar_yaw" joint="lumbar_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="chest_pitch" joint="chest_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="chest_roll" joint="chest_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="chest_yaw" joint="chest_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="neck_pitch" joint="neck_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="neck_roll" joint="neck_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="neck_yaw" joint="neck_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="head_pitch" joint="head_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="head_roll" joint="head_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="head_yaw" joint="head_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_shoulder_pitch" joint="FL_shoulder_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_shoulder_roll" joint="FL_shoulder_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_shoulder_yaw" joint="FL_shoulder_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_upper_pitch" joint="FL_upper_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_upper_roll" joint="FL_upper_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_upper_yaw" joint="FL_upper_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_lower_pitch" joint="FL_lower_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_lower_roll" joint="FL_lower_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_lower_yaw" joint="FL_lower_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_paw_pitch" joint="FL_paw_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_paw_roll" joint="FL_paw_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FL_paw_yaw" joint="FL_paw_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_shoulder_pitch" joint="FR_shoulder_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_shoulder_roll" joint="FR_shoulder_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_shoulder_yaw" joint="FR_shoulder_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_upper_pitch" joint="FR_upper_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_upper_roll" joint="FR_upper_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_upper_yaw" joint="FR_upper_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_lower_pitch" joint="FR_lower_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_lower_roll" joint="FR_lower_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_lower_yaw" joint="FR_lower_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_paw_pitch" joint="FR_paw_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_paw_roll" joint="FR_paw_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="FR_paw_yaw" joint="FR_paw_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_thigh_pitch" joint="RL_thigh_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_thigh_roll" joint="RL_thigh_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_thigh_yaw" joint="RL_thigh_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_shin_pitch" joint="RL_shin_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_shin_roll" joint="RL_shin_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_shin_yaw" joint="RL_shin_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_foot_pitch" joint="RL_foot_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_foot_roll" joint="RL_foot_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RL_foot_yaw" joint="RL_foot_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_thigh_pitch" joint="RR_thigh_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_thigh_roll" joint="RR_thigh_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_thigh_yaw" joint="RR_thigh_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_shin_pitch" joint="RR_shin_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_shin_roll" joint="RR_shin_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_shin_yaw" joint="RR_shin_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_foot_pitch" joint="RR_foot_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_foot_roll" joint="RR_foot_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="RR_foot_yaw" joint="RR_foot_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail1_pitch" joint="tail1_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail1_roll" joint="tail1_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail1_yaw" joint="tail1_yaw" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail2_pitch" joint="tail2_pitch" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail2_roll" joint="tail2_roll" gear="1" ctrlrange="-80 80"/>
+    <motor name="tail2_yaw" joint="tail2_yaw" gear="1" ctrlrange="-80 80"/>
+  </actuator>
+</mujoco>
