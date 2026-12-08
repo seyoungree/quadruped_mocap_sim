@@ -37,7 +37,7 @@ for t in range(T):
     st = step(st, act(ts, st.observation, k))
     ab = np.asarray(st.absorbing).astype(bool); dn = np.asarray(st.done).astype(bool)
     Q.append(np.asarray(st.data.qpos))
-    qn = Q[-1]; xy_end[alive] = qn[alive, :2]; zsum += np.where(alive, qn[:, 2], 0)
+    qp = Q[-2]; xy_end[alive] = qp[alive, :2]; zsum += np.where(alive, qp[:, 2], 0)     # the env auto-resets on done, so the post-step frame of a finished episode is a fresh start: measure on the frame before
     length += alive; fell |= alive & ab; alive &= ~(ab | dn)
     if not alive.any(): break
 sec = length * env.dt
@@ -46,6 +46,6 @@ ref_speed = np.linalg.norm(rq[-1, :2] - rq[0, :2]) / ((len(rq) - 1) * rdt); ref_
 speed = np.linalg.norm(xy_end - xy0, axis=1) / np.maximum(length * env.dt, 1e-6); zmean = zsum / np.maximum(length, 1)
 print(f'MJX eval{" " + a.tag if a.tag else ""}, {N} episodes, {"stochastic" if a.stochastic else "deterministic"}: mean {sec.mean():.2f} s, fell {100*fell.mean():.0f}% | '
       f'speed {speed.mean():.2f} m/s (ref {ref_speed:.2f}) | pelvis height {zmean.mean():.3f} m (ref {ref_z:.3f})', flush=True)
-best = int(np.argmax(length)); q = loco_smal.full_qpos(a.animal, np.stack(Q)[: length[best] + 1, best])
+best = int(np.argmax(length)); q = loco_smal.full_qpos(a.animal, np.stack(Q)[: length[best], best])
 qf = f'{a.run}/eval_mjx_qpos{"_" + a.tag if a.tag else ""}.npy'; np.save(qf, q)
 print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {qf}  {q.shape} at {1 / env.dt:.0f} Hz')
