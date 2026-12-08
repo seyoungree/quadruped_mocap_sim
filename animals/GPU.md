@@ -24,8 +24,9 @@ something breaks, `pip install loco-mujoco==1.2.1`.
 ```bash
 python -I train_smal.py dog --algo ppo --steps 2e8 --envs 2048 --out runs/ppo_dog_s0 2>&1 | tee runs/ppo_dog_s0.log
 ```
-200M steps ≈ 1-2 h on a 4090. The log prints `trained ... steps in ... s (N steps/s)` at the end; `metrics.npz` has
-`mean_episode_length` / `mean_episode_return` per update. Success = episode length climbing to the clip length
+200M steps ≈ 1-2 h on a 4090. Training runs in 20 chunks (`--chunks`): after each one the log prints
+`[k/20] steps, minutes, steps/s, ep_len, ep_return`, `progress.csv` gets a row, and the agent is checkpointed, so a run
+can be watched with `tail -f` and is never lost whole. `metrics.npz` has `mean_episode_length` / `mean_episode_return` per update. Success = episode length climbing to the clip length
 (~165 steps at 50 Hz) and staying there. The old CPU baseline (different stack, 10M steps) plateaued at 77 steps.
 
 ## Run 2: AMP (the goal)

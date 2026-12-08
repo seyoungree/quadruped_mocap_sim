@@ -10,12 +10,12 @@ from omegaconf import OmegaConf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 p = argparse.ArgumentParser(); p.add_argument('animal', nargs='?', default='dog'); p.add_argument('--algo', choices=['ppo', 'amp'], default='amp')
 p.add_argument('--smoke', action='store_true'); p.add_argument('--steps', type=float, default=1e8); p.add_argument('--envs', type=int, default=1024); p.add_argument('--num_steps', type=int, default=32)
-p.add_argument('--out', default=None); p.add_argument('--clip', default='pace'); p.add_argument('--vel_weight', type=float, default=0.3); p.add_argument('--seed', type=int, default=0)
+p.add_argument('--out', default=None); p.add_argument('--chunks', type=int, default=20); p.add_argument('--clip', default='pace'); p.add_argument('--vel_weight', type=float, default=0.3); p.add_argument('--seed', type=int, default=0)
 a = p.parse_args()
 import loco_smal
 from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
 from loco_mujoco.algorithms import AMPJax, PPOJax
-if a.smoke: a.envs, a.num_steps, a.steps = 4, 8, 4 * 8 * 3
+if a.smoke: a.envs, a.num_steps, a.steps, a.chunks = 4, 8, 4 * 8 * 3, 3
 name = f'MjxSmal{a.animal.capitalize()}'; traj = loco_smal.make_trajectory(a.animal, a.clip)
 if a.algo == 'ppo':                                                                 # mimic reward needs site/body kinematics in the trajectory
     from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion
@@ -27,7 +27,7 @@ else:
                                       terminal_state_type='RootPoseTrajTerminalStateHandler', init_state_type='TrajInitialStateHandler')
 print('env', env.__class__.__name__, 'algo', a.algo, 'obs', env.info.observation_space.shape, 'act', env.info.action_space.shape, 'dt', env.dt, flush=True)
 common = dict(task_factory=dict(name='ImitationFactory'), env_params=dict(env_name=name),
-              num_envs=a.envs, num_steps=a.num_steps, total_timesteps=int(a.steps), lr=3e-4, weight_decay=0.0, anneal_lr=False, max_grad_norm=1.0,
+              num_envs=a.envs, num_steps=a.num_steps, total_timesteps=int(a.steps) // a.chunks, lr=3e-4, weight_decay=0.0, anneal_lr=False, max_grad_norm=1.0,
               hidden_layers=[512, 256], activation='relu', init_std=0.3, learnable_std=True, len_obs_history=1, actor_obs_group=None, critic_obs_group=None,
               update_epochs=4, num_minibatches=4, gamma=0.99, gae_lambda=0.95, clip_eps=0.2, ent_coef=0.0, vf_coef=0.5,
               normalize_env=True, n_seeds=1, debug=False, validation=dict(active=False, num=1, num_steps=200, num_envs=4))
@@ -39,12 +39,20 @@ if a.algo == 'amp':
     expert = env.create_dataset(); print('expert transitions', expert.observations.shape, flush=True); agent_conf = agent_conf.add_expert_dataset(expert)
 agent_state = Algo.init_agent_state(env, agent_conf, jax.random.PRNGKey(a.seed))
 train_fn = jax.jit(Algo.build_train_fn(env, agent_conf))
-t0 = time.time(); out = train_fn(jax.random.PRNGKey(a.seed + 1), agent_state, traj); jax.block_until_ready(out)
-print(f'trained {int(a.steps)} steps in {time.time()-t0:.0f} s ({int(a.steps)/(time.time()-t0):.0f} steps/s)', flush=True)
-agent_state = out['agent_state']; metrics = out.get('training_metrics', None)
 out_dir = a.out or f'{HERE}/runs/{a.algo}_{a.animal}_s{a.seed}'; os.makedirs(out_dir, exist_ok=True)
-if metrics is not None:
-    M = metrics[0] if isinstance(metrics, tuple) else metrics; Md = M.__dict__ if hasattr(M, '__dict__') else dict(M)
-    arr = {k: np.asarray(v) for k, v in Md.items() if hasattr(v, 'shape')}; np.savez(f'{out_dir}/metrics.npz', **arr)
-    print('last updates:', {k: v.ravel()[-3:].round(3).tolist() for k, v in arr.items()})
-Algo.save_agent(out_dir, agent_conf, agent_state); print('saved', out_dir)
+log = open(f'{out_dir}/progress.csv', 'w'); log.write('chunk,steps,elapsed_s,steps_per_s,ep_len,ep_return\n'); log.flush()
+t0 = time.time(); hist = {}; rng = jax.random.PRNGKey(a.seed + 1)
+for c in range(a.chunks):                                                            # train in chunks: progress + checkpoint after each
+    rng, k = jax.random.split(rng); tc = time.time()
+    out = train_fn(k, agent_state, traj); jax.block_until_ready(out); agent_state = out['agent_state']
+    M = out.get('training_metrics', None); M = M[0] if isinstance(M, tuple) else M; Md = M.__dict__ if hasattr(M, '__dict__') else dict(M)
+    arr = {kk: np.asarray(v) for kk, v in Md.items() if hasattr(v, 'shape')}
+    for kk, v in arr.items(): hist.setdefault(kk, []).append(v)
+    steps = (c + 1) * (int(a.steps) // a.chunks); el = time.time() - t0
+    ep_len = float(np.nanmean(arr['mean_episode_length'].ravel()[-10:])) if 'mean_episode_length' in arr else float('nan')
+    ep_ret = float(np.nanmean(arr['mean_episode_return'].ravel()[-10:])) if 'mean_episode_return' in arr else float('nan')
+    print(f'[{c+1}/{a.chunks}] {steps/1e6:.0f}M steps  {el/60:.1f} min  {steps/el:.0f} steps/s  ep_len {ep_len:.1f} ({ep_len*env.dt:.2f} s)  ep_return {ep_ret:.2f}', flush=True)
+    log.write(f'{c+1},{steps},{el:.0f},{steps/el:.0f},{ep_len:.2f},{ep_ret:.3f}\n'); log.flush()
+    np.savez(f'{out_dir}/metrics.npz', **{kk: np.concatenate([np.asarray(x).reshape(-1) for x in v]) for kk, v in hist.items()})
+    Algo.save_agent(out_dir, agent_conf, agent_state)
+print(f'trained {int(a.steps)} steps in {time.time()-t0:.0f} s ({int(a.steps)/(time.time()-t0):.0f} steps/s)', flush=True); print('saved', out_dir)
