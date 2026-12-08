@@ -2,7 +2,7 @@
 (for render_skinned.py and gait_analysis.py).   python -I eval_smal.py <run_dir> [--episodes 5] [--seconds 10]"""
 import os, sys, glob, argparse, json, numpy as np, jax, jax.numpy as jnp
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=5); p.add_argument('--seconds', type=float, default=10); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
+p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=5); p.add_argument('--seconds', type=float, default=10); p.add_argument('--stochastic', action='store_true'); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
 a = p.parse_args()
 import loco_smal
 from omegaconf import OmegaConf
@@ -22,7 +22,7 @@ else:
 from loco_mujoco.algorithms.common.policies import PPOPolicy
 pol = PPOPolicy(agent_conf.network); ts = agent_state.train_state
 if agent_conf.config.experiment.n_seeds > 1: ts = jax.tree.map(lambda x: x[0], ts)
-ts = ts.replace(params={**ts.params, 'log_std': np.ones_like(ts.params['log_std']) * -np.inf})     # deterministic
+if not a.stochastic: ts = ts.replace(params={**ts.params, 'log_std': np.ones_like(ts.params['log_std']) * -np.inf})     # deterministic unless --stochastic
 @jax.jit
 def act(ts, obs, key): return pol.get_action_and_value(obs, ts, key)[0]
 rng = jax.random.key(0); res = []; qpos0 = None; max_steps = int(a.seconds / env.dt)
