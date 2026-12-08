@@ -10,7 +10,7 @@ while true; do
     m=$(stat -c %Y "$pkl"); sleep 20
     if [ "$m" = "$(stat -c %Y "$pkl")" ] && [ "$m" != "$last" ]; then          # file stopped changing and is new
       last=$m; k=$(($(wc -l < "$run/progress.csv" 2>/dev/null || echo 1) - 1)); tag="chunk_$k"
-      python -I eval_mjx.py "$run" --tag "$tag" 2>&1 | grep -E "MJX eval|saved episode|Error|error"
+      python -I eval_mjx.py "$run" --tag "$tag" 2>&1 | grep -E "MJX eval|commanded|saved episode|Error|error"
       python -I render_skinned.py "$run/eval_mjx_qpos_$tag.npy" dog "$run/videos/$tag.mp4" 50 2>&1 | grep -E "wrote|Error|error"
     fi
   fi

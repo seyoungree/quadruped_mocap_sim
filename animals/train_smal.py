@@ -11,21 +11,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 p = argparse.ArgumentParser(); p.add_argument('animal', nargs='?', default='dog'); p.add_argument('--algo', choices=['ppo', 'amp'], default='amp')
 p.add_argument('--smoke', action='store_true'); p.add_argument('--steps', type=float, default=1e8); p.add_argument('--envs', type=int, default=1024); p.add_argument('--num_steps', type=int, default=32)
 p.add_argument('--out', default=None); p.add_argument('--chunks', type=int, default=20); p.add_argument('--clip', default='pace'); p.add_argument('--vel_weight', type=float, default=0.3); p.add_argument('--seed', type=int, default=0)
+p.add_argument('--task', choices=['clip', 'cmd'], default='clip')       # cmd: AMP on all --clip clips with a random commanded velocity
 a = p.parse_args()
 import loco_smal
 from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
 from loco_mujoco.algorithms import AMPJax, PPOJax
 if a.smoke: a.envs, a.num_steps, a.steps, a.chunks = 4, 8, 4 * 8 * 3, 3
-name = f'MjxSmal{a.animal.capitalize()}'; traj = loco_smal.make_trajectory(a.animal, a.clip)
-if a.algo == 'ppo':                                                                 # mimic reward needs site/body kinematics in the trajectory
-    from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion
-    traj = extend_motion(f'Smal{a.animal.capitalize()}', OmegaConf.create(dict(env_params={})), traj, False)
-    env, traj = ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='MimicReward', goal_type='GoalTrajMimic',
-                                      terminal_state_type='RootPoseTrajTerminalStateHandler', init_state_type='TrajInitialStateHandler')
-else:
-    env, traj = ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityTrajReward', goal_type='GoalTrajRootVelocity',
-                                      terminal_state_type='RootPoseTrajTerminalStateHandler', init_state_type='TrajInitialStateHandler')
-print('env', env.__class__.__name__, 'algo', a.algo, 'obs', env.info.observation_space.shape, 'act', env.info.action_space.shape, 'dt', env.dt, flush=True)
+name = f'MjxSmal{a.animal.capitalize()}'
+env, traj = loco_smal.make_env(a.animal, a.algo, a.task, a.clip)
+print('env', env.__class__.__name__, 'algo', a.algo, 'task', a.task, 'clips', a.clip, 'obs', env.info.observation_space.shape, 'act', env.info.action_space.shape, 'dt', env.dt, flush=True)
 common = dict(task_factory=dict(name='ImitationFactory'), env_params=dict(env_name=name),
               num_envs=a.envs, num_steps=a.num_steps, total_timesteps=int(a.steps) // a.chunks, lr=3e-4, weight_decay=0.0, anneal_lr=False, max_grad_norm=1.0,
               hidden_layers=[512, 256], activation='relu', init_std=0.3, learnable_std=True, len_obs_history=1, actor_obs_group=None, critic_obs_group=None,
@@ -35,11 +29,15 @@ if a.algo == 'amp':
     common.update(disc_lr=1e-4, n_disc_epochs=2, disc_minibatch_size=min(1024, a.envs * a.num_steps // 2), disc_ent_coef=0.0, proportion_env_reward=a.vel_weight)
 config = OmegaConf.create(dict(experiment=common)); Algo = AMPJax if a.algo == 'amp' else PPOJax
 agent_conf = Algo.init_agent_conf(env, config)
+if a.task == 'cmd':                                                               # the discriminator must not see the command (expert data has none)
+    agent_conf, drop = loco_smal.masked_discriminator(agent_conf, env)
+    print('command ranges', loco_smal.command_ranges(), '| discriminator ignores obs', list(drop), flush=True)
 if a.algo == 'amp':
     expert = env.create_dataset(); print('expert transitions', expert.observations.shape, flush=True); agent_conf = agent_conf.add_expert_dataset(expert)
 agent_state = Algo.init_agent_state(env, agent_conf, jax.random.PRNGKey(a.seed))
 train_fn = jax.jit(Algo.build_train_fn(env, agent_conf))
 out_dir = a.out or f'{HERE}/runs/{a.algo}_{a.animal}_s{a.seed}'; os.makedirs(out_dir, exist_ok=True)
+import json; json.dump(dict(vars(a), env_vars={k: v for k, v in os.environ.items() if k.startswith('SMAL_')}), open(f'{out_dir}/run_args.json', 'w'), indent=1)
 log = open(f'{out_dir}/progress.csv', 'w'); log.write('chunk,steps,elapsed_s,steps_per_s,ep_len,ep_return\n'); log.flush()
 t0 = time.time(); hist = {}; rng = jax.random.PRNGKey(a.seed + 1)
 for c in range(a.chunks):                                                            # train in chunks: progress + checkpoint after each

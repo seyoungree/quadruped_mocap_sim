@@ -106,9 +106,8 @@ def make_classes(animal):
     SmalCPU.register(); SmalMJX.register()
     return SmalCPU, SmalMJX
 
-def make_trajectory(animal, clip='pace'):
-    """Trajectory from ref_smal_<animal>_<clip>.npz (qpos/qvel at the clip's rate)."""
-    m = mujoco.MjModel.from_xml_path(xml_path(animal)); ref = np.load(f'{HERE}/ref_smal_{animal}_{clip}.npz')
+def _load_clip(animal, clip):
+    ref = np.load(f'{HERE}/ref_smal_{animal}_{clip}.npz')
     qpos = ref['qpos'].astype(float); qvh = ref['qvel'].astype(float)
     if NOTAIL: qpos, qvh = _drop_tail(animal, qpos, qvh)
     qvel = np.concatenate([ref['root_vel'], np.zeros((len(qpos), 3)), qvh], 1).astype(float)
@@ -116,10 +115,84 @@ def make_trajectory(animal, clip='pace'):
     from scipy.spatial.transform import Rotation as Rot
     R = Rot.from_quat(qpos[:, [4, 5, 6, 3]]); dt = float(ref['dt'])
     w = np.array([(R[i].inv() * R[min(i + 1, len(qpos) - 1)]).as_rotvec() / dt for i in range(len(qpos))]); qvel[:, 3:6] = w
+    return qpos, qvel, dt
+
+def make_trajectory(animal, clip='pace'):
+    """Trajectory from ref_smal_<animal>_<clip>.npz (qpos/qvel at the clip's rate). clip may be a comma list
+    (e.g. 'walk_slow,pace,walk_fast,run'): the clips become separate trajectories of one Trajectory."""
+    m = mujoco.MjModel.from_xml_path(xml_path(animal))
+    parts = [_load_clip(animal, c.strip()) for c in clip.split(',') if c.strip()]
+    dts = {round(p[2], 6) for p in parts}; assert len(dts) == 1, f'clips have different frame rates: {dts}'
+    qpos = np.concatenate([p[0] for p in parts]); qvel = np.concatenate([p[1] for p in parts]); dt = parts[0][2]
+    split = np.cumsum([0] + [len(p[0]) for p in parts])
     names = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(m.njnt)]
     info = TrajectoryInfo(names, model=TrajectoryModel(m.njnt, jnp.array(m.jnt_type)), frequency=1.0 / dt)
-    data = TrajectoryData(jnp.array(qpos), jnp.array(qvel), split_points=jnp.array([0, len(qpos)]))
+    data = TrajectoryData(jnp.array(qpos), jnp.array(qvel), split_points=jnp.array(split))
     return Trajectory(info, data)
+
+# ---- commanded-velocity task (AMP): random (vx, vy, yaw rate) per episode, in the pelvis frame
+CMD_RANGE = dict(vx=(0.6, 3.0), vy=(-0.2, 0.2), yaw=(-0.4, 0.4))     # override with SMAL_CMD_VX="lo,hi" etc.
+def command_ranges():
+    r = dict(CMD_RANGE)
+    for k in r:
+        v = os.environ.get(f'SMAL_CMD_{k.upper()}')
+        if v: r[k] = tuple(float(x) for x in v.split(','))
+    return r
+
+def use_command_ranges():
+    """LocoMuJoCo's GoalRandomRootVelocity samples each axis in [-max, max] (backwards too). Our clips only go forward,
+    so sample each axis in its own [lo, hi] instead. Patches the class for this process."""
+    import jax
+    from loco_mujoco.core.observations.goals import GoalRandomRootVelocity, GoalRandomRootVelocityState
+    r = command_ranges(); lo = np.array([r['vx'][0], r['vy'][0], r['yaw'][0]]); hi = np.array([r['vx'][1], r['vy'][1], r['yaw'][1]])
+    def reset_state(self, env, model, data, carry, backend, traj=None):
+        key = carry.key
+        if backend == np: g = np.random.uniform(lo, hi)
+        else:
+            key, sub = jax.random.split(key); g = jax.random.uniform(sub, (3,), minval=jnp.array(lo), maxval=jnp.array(hi))
+        st = GoalRandomRootVelocityState(g[0], g[1], g[2])
+        return data, carry.replace(key=key, observation_states=carry.observation_states.replace(**{self.name: st}))
+    GoalRandomRootVelocity.reset_state = reset_state
+    return r
+
+def masked_discriminator(agent_conf, env):
+    """AMP discriminator that ignores the command dims of the observation (the expert data has no command). Defined here,
+    not in train_smal.py, so saved agents unpickle in the eval scripts."""
+    import dataclasses
+    drop = tuple(int(i) for i in np.asarray(env.obs_container['GoalRandomRootVelocity'].obs_ind))
+    d = agent_conf.discriminator
+    return dataclasses.replace(agent_conf, discriminator=MaskedDisc(drop=drop, **{f.name: getattr(d, f.name) for f in dataclasses.fields(d) if f.name not in ('parent', 'name')})), drop
+
+try:
+    from loco_mujoco.algorithms.common.networks import FullyConnectedNet as _FCN
+    class MaskedDisc(_FCN):
+        drop: tuple = ()
+        def __call__(self, x):
+            return super().__call__(x.at[..., jnp.array(self.drop, dtype=int)].set(0.0) if self.drop else x)
+except ImportError:
+    pass
+
+def make_env(animal, algo, task='clip', clip='pace', mjx=True):
+    """The env train_smal.py trains in (also used by the eval scripts, so they always match).
+    task 'clip': PPO tracks the clip (MimicReward) / AMP matches the clip's root velocity.
+    task 'cmd' : AMP only. Random commanded velocity per episode (TargetVelocityGoalReward), episodes run to the horizon,
+                 end on a fall (pelvis below SMAL_MIN_HEIGHT x standing height)."""
+    from omegaconf import OmegaConf
+    from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
+    name = f'{"Mjx" if mjx else ""}Smal{animal.capitalize()}'; traj = make_trajectory(animal, clip)
+    kw = dict(init_state_type='TrajInitialStateHandler')
+    if task == 'cmd':
+        assert algo == 'amp', 'the commanded-velocity task is for AMP'
+        use_command_ranges()
+        return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityGoalReward',
+                                     goal_type='GoalRandomRootVelocity', terminal_state_type='HeightBasedTerminalStateHandler', **kw)
+    if algo == 'ppo':                                                                  # mimic reward needs site/body kinematics in the trajectory
+        from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion
+        traj = extend_motion(f'Smal{animal.capitalize()}', OmegaConf.create(dict(env_params={})), traj, False)
+        return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='MimicReward', goal_type='GoalTrajMimic',
+                                     terminal_state_type='RootPoseTrajTerminalStateHandler', **kw)
+    return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityTrajReward', goal_type='GoalTrajRootVelocity',
+                                 terminal_state_type='RootPoseTrajTerminalStateHandler', **kw)
 
 for _a in ['dog', 'cat', 'horse', 'cow', 'hippo']:
     if os.path.exists(f'{HERE}/smal_{_a}.xml') and os.path.exists(f'{HERE}/ref_smal_{_a}_pace.npz'): make_classes(_a)
