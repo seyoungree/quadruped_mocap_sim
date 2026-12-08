@@ -2,7 +2,7 @@
 (for render_skinned.py and gait_analysis.py).   python -I eval_smal.py <run_dir> [--episodes 5] [--seconds 10]"""
 import os, sys, glob, argparse, json, numpy as np, jax, jax.numpy as jnp
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=256); p.add_argument('--seconds', type=float, default=10); p.add_argument('--stochastic', action='store_true'); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
+p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=256); p.add_argument('--tag', default=''); p.add_argument('--seconds', type=float, default=10); p.add_argument('--stochastic', action='store_true'); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
 a = p.parse_args()
 import loco_smal
 from omegaconf import OmegaConf
@@ -31,15 +31,21 @@ key = jax.random.PRNGKey(0); key, k = jax.random.split(key)
 st = reset(jax.random.split(k, N))
 alive = np.ones(N, bool); length = np.zeros(N, int); fell = np.zeros(N, bool)
 Q = [np.asarray(st.data.qpos)]
+xy0 = Q[0][:, :2].copy(); xy_end = xy0.copy(); zsum = np.zeros(N)
 for t in range(T):
     key, k = jax.random.split(key)
     st = step(st, act(ts, st.observation, k))
     ab = np.asarray(st.absorbing).astype(bool); dn = np.asarray(st.done).astype(bool)
     Q.append(np.asarray(st.data.qpos))
+    qn = Q[-1]; xy_end[alive] = qn[alive, :2]; zsum += np.where(alive, qn[:, 2], 0)
     length += alive; fell |= alive & ab; alive &= ~(ab | dn)
     if not alive.any(): break
 sec = length * env.dt
-print(f'MJX eval, {N} episodes, {"stochastic" if a.stochastic else "deterministic"}: mean {sec.mean():.2f} s, median {np.median(sec):.2f} s, fell {100*fell.mean():.0f}%')
+ref = np.load(f'{loco_smal.HERE}/ref_smal_{a.animal}_{a.clip}.npz'); rq = ref['qpos']; rdt = float(ref['dt'])
+ref_speed = np.linalg.norm(rq[-1, :2] - rq[0, :2]) / ((len(rq) - 1) * rdt); ref_z = rq[:, 2].mean()
+speed = np.linalg.norm(xy_end - xy0, axis=1) / np.maximum(length * env.dt, 1e-6); zmean = zsum / np.maximum(length, 1)
+print(f'MJX eval{" " + a.tag if a.tag else ""}, {N} episodes, {"stochastic" if a.stochastic else "deterministic"}: mean {sec.mean():.2f} s, fell {100*fell.mean():.0f}% | '
+      f'speed {speed.mean():.2f} m/s (ref {ref_speed:.2f}) | pelvis height {zmean.mean():.3f} m (ref {ref_z:.3f})', flush=True)
 best = int(np.argmax(length)); q = loco_smal.full_qpos(a.animal, np.stack(Q)[: length[best] + 1, best])
-np.save(f'{a.run}/eval_mjx_qpos.npy', q)
-print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {a.run}/eval_mjx_qpos.npy  {q.shape} at {1 / env.dt:.0f} Hz')
+qf = f'{a.run}/eval_mjx_qpos{"_" + a.tag if a.tag else ""}.npy'; np.save(qf, q)
+print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {qf}  {q.shape} at {1 / env.dt:.0f} Hz')

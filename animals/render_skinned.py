@@ -20,7 +20,7 @@ if sys.argv[1] == '--rollout':
     np.save(out, np.array(Q)); print('rollout', len(Q), 'frames ->', out); sys.exit()
 
 if sys.argv[1] == '--mesh':                                                             # pyrender subprocess: skin + render mesh frames
-    os.environ['PYOPENGL_PLATFORM'] = 'egl'
+    if sys.platform.startswith('linux'): os.environ['PYOPENGL_PLATFORM'] = 'egl'
     qpos_f, animal, out, W, H = sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6])
     import trimesh, pyrender
     from scipy.spatial.transform import Rotation as Rot
@@ -51,12 +51,15 @@ if sys.argv[1] == '--mesh':                                                     
     np.save(out, np.array(frames)); print('mesh frames', len(frames)); sys.exit()
 
 qpos_f, animal, out = sys.argv[1:4]; fps = int(sys.argv[4]) if len(sys.argv) > 4 else 30; W, H = 640, 480
-os.environ['MUJOCO_GL'] = 'egl'
+if sys.platform.startswith('linux'): os.environ.setdefault('MUJOCO_GL', 'egl')     # headless on Linux; macOS uses its native GL
 import mujoco, imageio
 m = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml'); d = mujoco.MjData(m); r = mujoco.Renderer(m, H, W); cam = mujoco.MjvCamera(); cam.distance = 2.0; cam.elevation = -15; cam.azimuth = 135
 Q = np.load(qpos_f); caps = []
 for q in Q:
     d.qpos[:] = q; mujoco.mj_forward(m, d); cam.lookat[:] = q[:3] + [0.1, 0, -0.15]; r.update_scene(d, cam); caps.append(r.render())
+if not os.path.exists(f'{HERE}/smal/smal_model.npz'):                                   # no SMAL model here: write the ragdoll view only
+    print(f'{HERE}/smal/smal_model.npz not found: skipping the skinned SMAL panel')
+    imageio.mimsave(out, caps, fps=fps); print('wrote', out, '(ragdoll only)'); sys.exit()
 mesh_f = out + '.mesh.npy'
 subprocess.run([sys.executable, '-I', __file__, '--mesh', qpos_f, animal, mesh_f, str(W), str(H)], check=True)
 mesh = np.load(mesh_f); os.remove(mesh_f)
