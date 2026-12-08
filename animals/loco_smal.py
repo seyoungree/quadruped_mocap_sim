@@ -17,6 +17,8 @@ def xml_path(animal):
     if not NOTAIL: return path
     out = f'{HERE}/smal_{animal}_notail.xml'
     open(out, 'w').write(_strip_tail(open(path).read())); return out
+BODY_CONTACT = os.environ.get('SMAL_BODY_CONTACT', '0') == '1'   # SMAL_BODY_CONTACT=1: every body capsule collides with the floor in MJX too (no sinking through the ground)
+MIN_HEIGHT = float(os.environ.get('SMAL_MIN_HEIGHT', 0.5))     # episode ends when the pelvis drops below this fraction of its standing height
 MATCH_MJX = os.environ.get('SMAL_MATCH_MJX', '0') == '1'   # SMAL_MATCH_MJX=1: CPU env uses the MJX collision set (paws/feet only) and solver settings
 MJX_OPTIONS = dict(iterations=8, ls_iterations=12, cone=mujoco.mjtCone.mjCONE_PYRAMIDAL, impratio=1, disableflags=mujoco.mjtDisableBit.mjDSBL_EULERDAMP)
 def full_qpos(animal, qpos):
@@ -73,7 +75,7 @@ def make_classes(animal):
         @info_property
         def root_free_joint_xml_name(self): return 'root'
         @info_property
-        def root_height_healthy_range(self): return (0.5 * float(q_init[2]), 2.0 * float(q_init[2]))
+        def root_height_healthy_range(self): return (MIN_HEIGHT * float(q_init[2]), 2.0 * float(q_init[2]))
         @info_property
         def foot_geom_names(self): return []
         @info_property
@@ -85,6 +87,7 @@ def make_classes(animal):
         def _modify_spec_for_mjx(self, spec):
             # keep only floor contacts with the paw spheres and a few body capsules (cheap collision set for MJX)
             keep = {NAME[t] for t in meta['toes']}
+            if BODY_CONTACT: return spec
             for g in spec.geoms:
                 if g.name == 'floor': continue
                 if g.type == mujoco.mjtGeom.mjGEOM_SPHERE and g.parent is not None and g.parent.name in {NAME[t - 0] for t in meta['toes']} | {'FL_wrist', 'FR_wrist', 'RL_hock', 'RR_hock'}: g.contype = 1
