@@ -30,11 +30,16 @@ def act(ts, obs, key): return pol.get_action_and_value(obs, ts, key)[0]
 key = jax.random.PRNGKey(0); key, k = jax.random.split(key)
 st = reset(jax.random.split(k, N))
 alive = np.ones(N, bool); length = np.zeros(N, int); fell = np.zeros(N, bool)
+Q = [np.asarray(st.data.qpos)]
 for t in range(T):
     key, k = jax.random.split(key)
     st = step(st, act(ts, st.observation, k))
     ab = np.asarray(st.absorbing).astype(bool); dn = np.asarray(st.done).astype(bool)
+    Q.append(np.asarray(st.data.qpos))
     length += alive; fell |= alive & ab; alive &= ~(ab | dn)
     if not alive.any(): break
 sec = length * env.dt
 print(f'MJX eval, {N} episodes, {"stochastic" if a.stochastic else "deterministic"}: mean {sec.mean():.2f} s, median {np.median(sec):.2f} s, fell {100*fell.mean():.0f}%')
+best = int(np.argmax(length)); q = loco_smal.full_qpos(a.animal, np.stack(Q)[: length[best] + 1, best])
+np.save(f'{a.run}/eval_mjx_qpos.npy', q)
+print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {a.run}/eval_mjx_qpos.npy  {q.shape} at {1 / env.dt:.0f} Hz')

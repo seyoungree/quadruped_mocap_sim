@@ -17,6 +17,16 @@ def xml_path(animal):
     if not NOTAIL: return path
     out = f'{HERE}/smal_{animal}_notail.xml'
     open(out, 'w').write(_strip_tail(open(path).read())); return out
+MATCH_MJX = os.environ.get('SMAL_MATCH_MJX', '0') == '1'   # SMAL_MATCH_MJX=1: CPU env uses the MJX collision set (paws/feet only) and solver settings
+MJX_OPTIONS = dict(iterations=8, ls_iterations=12, cone=mujoco.mjtCone.mjCONE_PYRAMIDAL, impratio=1, disableflags=mujoco.mjtDisableBit.mjDSBL_EULERDAMP)
+def full_qpos(animal, qpos):
+    """qpos of the env model -> qpos of the full smal_<animal>.xml (welded tail hinges filled with 0), for render_skinned.py."""
+    full = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml')
+    if qpos.shape[-1] == full.nq: return qpos
+    names = [mujoco.mj_id2name(full, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(full.njnt)]
+    drop = {int(full.jnt_qposadr[i]) for i, n in enumerate(names) if n and n.startswith('tail')}
+    keep = [c for c in range(full.nq) if c not in drop]; assert len(keep) == qpos.shape[-1], (len(keep), qpos.shape)
+    out = np.zeros(qpos.shape[:-1] + (full.nq,)); out[..., keep] = qpos; return out
 def _drop_tail(animal, qpos, qvel_hinge):
     """Remove the tail hinges' columns from reference qpos (root 7 + hinges) and hinge qvel (no root)."""
     full = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml'); names = [mujoco.mj_id2name(full, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(full.njnt)]
@@ -42,7 +52,8 @@ def make_classes(animal):
             kwargs.setdefault('init_state_type', 'DefaultInitialStateHandler')
             if kwargs['init_state_type'] == 'DefaultInitialStateHandler' and kwargs.get('init_state_params') is None:
                 kwargs['init_state_params'] = dict(qpos_init=self.init_qpos, qvel_init=self.init_qvel)
-            if self.mjx_enabled: spec = self._modify_spec_for_mjx(spec)
+            if MATCH_MJX and not self.mjx_enabled and 'model_option_conf' not in kwargs: kwargs['model_option_conf'] = dict(MJX_OPTIONS)
+            if self.mjx_enabled or MATCH_MJX: spec = self._modify_spec_for_mjx(spec)
             if camera_params is None: camera_params = dict(follow=dict(distance=3.0, elevation=-20.0, azimuth=90.0))
             super().__init__(spec=spec, actuation_spec=actuation_spec, observation_spec=observation_spec, camera_params=camera_params, **kwargs)
         @staticmethod
@@ -85,7 +96,7 @@ def make_classes(animal):
         def __init__(self, timestep=None, n_substeps=None, **kwargs):
             n_substeps = int(os.environ.get('SMAL_SUBSTEPS', 10)) if n_substeps is None else n_substeps          # SMAL_SUBSTEPS=5 -> 0.004 s physics step, same 50 Hz control
             timestep = 0.02 / n_substeps if timestep is None else timestep
-            if 'model_option_conf' not in kwargs: kwargs['model_option_conf'] = dict(iterations=8, ls_iterations=12, cone=mujoco.mjtCone.mjCONE_PYRAMIDAL, impratio=1, disableflags=mujoco.mjtDisableBit.mjDSBL_EULERDAMP)
+            if 'model_option_conf' not in kwargs: kwargs['model_option_conf'] = dict(MJX_OPTIONS)
             super().__init__(timestep=timestep, n_substeps=n_substeps, **kwargs)
 
     SmalCPU.__name__ = f'Smal{animal.capitalize()}'; SmalMJX.__name__ = f'MjxSmal{animal.capitalize()}'
