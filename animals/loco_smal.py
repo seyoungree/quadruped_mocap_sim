@@ -1,0 +1,105 @@
+"""LocoMuJoCo environment for the SMAL ragdolls (build_smal_ragdoll.py), CPU and MJX, plus a Trajectory builder from the
+fitted SMAL motion (smal_ref.py output).  Lets LocoMuJoCo's AMP / GAIL / PPO run on the animal bodies.
+   python -I loco_smal.py dog          # smoke test: build env, load the pace trajectory, step, create expert dataset"""
+import os, sys, numpy as np, mujoco
+from mujoco import MjSpec
+import jax.numpy as jnp
+from loco_mujoco.core import ObservationType
+from loco_mujoco.environments.quadrupeds.base_robot_quadruped import BaseRobotQuadruped
+from loco_mujoco.core.utils import info_property
+from loco_mujoco.core.trajectory import Trajectory, TrajectoryInfo, TrajectoryData, TrajectoryModel
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+def make_classes(animal):
+    xml = f'{HERE}/smal_{animal}.xml'; meta = np.load(f'{HERE}/smal_{animal}_meta.npz'); NAME = list(meta['names'])
+    m = mujoco.MjModel.from_xml_path(xml)
+    hinges = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(1, m.njnt)]
+    motors = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
+    ref = np.load(f'{HERE}/ref_smal_{animal}_pace.npz'); q_init = ref['qpos'][0].astype(float)
+
+    class SmalCPU(BaseRobotQuadruped):
+        mjx_enabled = False
+        def __init__(self, spec=None, camera_params=None, observation_spec=None, actuation_spec=None, **kwargs):
+            spec = MjSpec.from_file(xml) if spec is None else (MjSpec.from_file(spec) if not isinstance(spec, MjSpec) else spec)
+            observation_spec = self._get_observation_specification(spec) if observation_spec is None else self.parse_observation_spec(observation_spec)
+            actuation_spec = self._get_action_specification(spec) if actuation_spec is None else actuation_spec
+            kwargs.setdefault('timestep', 0.002); kwargs.setdefault('n_substeps', 10)                  # 50 Hz control on CPU and MJX alike
+            kwargs.setdefault('init_state_type', 'DefaultInitialStateHandler')
+            if kwargs['init_state_type'] == 'DefaultInitialStateHandler' and kwargs.get('init_state_params') is None:
+                kwargs['init_state_params'] = dict(qpos_init=self.init_qpos, qvel_init=self.init_qvel)
+            if self.mjx_enabled: spec = self._modify_spec_for_mjx(spec)
+            if camera_params is None: camera_params = dict(follow=dict(distance=3.0, elevation=-20.0, azimuth=90.0))
+            super().__init__(spec=spec, actuation_spec=actuation_spec, observation_spec=observation_spec, camera_params=camera_params, **kwargs)
+        @staticmethod
+        def _get_observation_specification(spec):
+            return ([ObservationType.FreeJointPosNoXY('q_root', xml_name='root')] + [ObservationType.JointPos(f'q_{h}', xml_name=h) for h in hinges]
+                    + [ObservationType.FreeJointVel('dq_root', xml_name='root')] + [ObservationType.JointVel(f'dq_{h}', xml_name=h) for h in hinges])
+        @staticmethod
+        def _get_action_specification(spec): return list(motors)
+        @classmethod
+        def get_default_xml_file_path(cls): return xml
+        @info_property
+        def grf_size(self): return 12
+        @info_property
+        def upper_body_xml_name(self): return 'pelvis'
+        @info_property
+        def root_body_name(self): return 'pelvis'
+        @info_property
+        def root_free_joint_xml_name(self): return 'root'
+        @info_property
+        def root_height_healthy_range(self): return (0.5 * float(q_init[2]), 2.0 * float(q_init[2]))
+        @info_property
+        def foot_geom_names(self): return []
+        @info_property
+        def init_qpos(self): return q_init.copy()
+        @info_property
+        def init_qvel(self): return np.zeros(m.nv)
+        @info_property
+        def sites_for_mimic(self): return ['pelvis_site', 'chest_site', 'head_site'] + [NAME[t] + '_site' for t in meta['toes']]   # pelvis first = reference frame
+        def _modify_spec_for_mjx(self, spec):
+            # keep only floor contacts with the paw spheres and a few body capsules (cheap collision set for MJX)
+            keep = {NAME[t] for t in meta['toes']}
+            for g in spec.geoms:
+                if g.name == 'floor': continue
+                if g.type == mujoco.mjtGeom.mjGEOM_SPHERE and g.parent is not None and g.parent.name in {NAME[t - 0] for t in meta['toes']} | {'FL_wrist', 'FR_wrist', 'RL_hock', 'RR_hock'}: g.contype = 1
+                else: g.contype = 0
+            return spec
+
+    class SmalMJX(SmalCPU):
+        mjx_enabled = True
+        def __init__(self, timestep=0.002, n_substeps=10, **kwargs):
+            if 'model_option_conf' not in kwargs: kwargs['model_option_conf'] = dict(iterations=8, ls_iterations=12, cone=mujoco.mjtCone.mjCONE_PYRAMIDAL, impratio=1, disableflags=mujoco.mjtDisableBit.mjDSBL_EULERDAMP)
+            super().__init__(timestep=timestep, n_substeps=n_substeps, **kwargs)
+
+    SmalCPU.__name__ = f'Smal{animal.capitalize()}'; SmalMJX.__name__ = f'MjxSmal{animal.capitalize()}'
+    SmalCPU.register(); SmalMJX.register()
+    return SmalCPU, SmalMJX
+
+def make_trajectory(animal, clip='pace'):
+    """Trajectory from ref_smal_<animal>_<clip>.npz (qpos/qvel at the clip's rate)."""
+    m = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml'); ref = np.load(f'{HERE}/ref_smal_{animal}_{clip}.npz')
+    qpos = ref['qpos'].astype(float); qvel = np.concatenate([ref['root_vel'], np.zeros((len(qpos), 3)), ref['qvel']], 1).astype(float)
+    # root angular velocity from the quaternion sequence
+    from scipy.spatial.transform import Rotation as Rot
+    R = Rot.from_quat(qpos[:, [4, 5, 6, 3]]); dt = float(ref['dt'])
+    w = np.array([(R[i].inv() * R[min(i + 1, len(qpos) - 1)]).as_rotvec() / dt for i in range(len(qpos))]); qvel[:, 3:6] = w
+    names = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(m.njnt)]
+    info = TrajectoryInfo(names, model=TrajectoryModel(m.njnt, jnp.array(m.jnt_type)), frequency=1.0 / dt)
+    data = TrajectoryData(jnp.array(qpos), jnp.array(qvel), split_points=jnp.array([0, len(qpos)]))
+    return Trajectory(info, data)
+
+for _a in ['dog', 'cat', 'horse', 'cow', 'hippo']:
+    if os.path.exists(f'{HERE}/smal_{_a}.xml') and os.path.exists(f'{HERE}/ref_smal_{_a}_pace.npz'): make_classes(_a)
+
+if __name__ == '__main__':
+    from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
+    animal = sys.argv[1] if len(sys.argv) > 1 else 'dog'
+    traj = make_trajectory(animal)
+    env, traj = ImitationFactory.make(f'Smal{animal.capitalize()}', custom_dataset_conf=CustomDatasetConf(traj))
+    print('env ok: obs dim', env.info.observation_space.shape, 'act dim', env.info.action_space.shape, 'dt', env.dt)
+    obs = env.reset(); R = 0
+    for t in range(60):
+        obs, r, absorbing, done, info = env.step(np.zeros(env.info.action_space.shape[0])); R += r
+        if absorbing or done: break
+    print(f'zero-action rollout: {t+1} steps, return {R:.3f}')
+    ds = env.create_dataset(); print('expert dataset:', {k: getattr(ds, k).shape for k in ['observations', 'next_observations'] if hasattr(ds, k) and getattr(ds, k) is not None})

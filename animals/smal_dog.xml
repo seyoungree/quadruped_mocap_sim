@@ -1,0 +1,224 @@
+<mujoco model="smal_dog">
+  <compiler angle="degree"/>
+  <option timestep="0.002" integrator="implicitfast" cone="pyramidal"/>
+  <default>
+    <geom friction="0.8" margin="0.001" condim="3" contype="1" conaffinity="0" group="0" rgba="0.75 0.6 0.45 1"/>
+    <joint limited="true"/>
+  </default>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="0 0 0.05" contype="0" conaffinity="1" friction="1.0" rgba="0.8 0.85 0.8 1"/>
+    <body name="pelvis" pos="-0.2822 0.0002 0.1434">
+      <freejoint name="root"/>
+      <site name="pelvis_site" size="0.005" group="4"/>
+      <geom type="capsule" fromto="-0.0358 -0.0000 -0.0714 -0.0206 -0.0000 -0.0694" size="0.0923" density="534.7"/>
+      <body name="spine1" pos="0.0756 -0.0000 0.0100">
+        <joint name="spine1_z" type="hinge" axis="0 0 1" range="-18 22" damping="24.00" armature="0.05"/>
+        <joint name="spine1_x" type="hinge" axis="1 0 0" range="-22 27" damping="24.00" armature="0.05"/>
+        <joint name="spine1_y" type="hinge" axis="0 1 0" range="-11 30" damping="24.00" armature="0.05"/>
+        <geom type="sphere" pos="0.0414 0.0000 -0.0357" size="0.1095" density="65.3"/>
+        <body name="spine2" pos="0.0534 0.0000 -0.1304">
+          <joint name="spine2_z" type="hinge" axis="0 0 1" range="-20 20" damping="24.00" armature="0.05"/>
+          <joint name="spine2_x" type="hinge" axis="1 0 0" range="-22 18" damping="24.00" armature="0.05"/>
+          <joint name="spine2_y" type="hinge" axis="0 1 0" range="-16 24" damping="24.00" armature="0.05"/>
+          <geom type="sphere" pos="0.0221 -0.0000 -0.0731" size="0.1130" density="268.1"/>
+          <body name="spine3" pos="0.0821 -0.0000 -0.0143">
+            <joint name="spine3_z" type="hinge" axis="0 0 1" range="-21 19" damping="24.00" armature="0.05"/>
+            <joint name="spine3_x" type="hinge" axis="1 0 0" range="-22 18" damping="24.00" armature="0.05"/>
+            <joint name="spine3_y" type="hinge" axis="0 1 0" range="-28 12" damping="24.00" armature="0.05"/>
+            <geom type="sphere" pos="0.0088 0.0000 -0.0172" size="0.1407" density="255.2"/>
+            <body name="spine4" pos="0.0804 0.0000 -0.0002">
+              <joint name="spine4_z" type="hinge" axis="0 0 1" range="-26 22" damping="24.00" armature="0.05"/>
+              <joint name="spine4_x" type="hinge" axis="1 0 0" range="-21 19" damping="24.00" armature="0.05"/>
+              <joint name="spine4_y" type="hinge" axis="0 1 0" range="-40 0" damping="24.00" armature="0.05"/>
+              <geom type="sphere" pos="0.0559 0.0000 0.0209" size="0.1410" density="542.4"/>
+              <body name="chest" pos="0.0895 0.0000 0.1206">
+                <joint name="chest_z" type="hinge" axis="0 0 1" range="-33 30" damping="24.00" armature="0.05"/>
+                <joint name="chest_x" type="hinge" axis="1 0 0" range="-18 22" damping="24.00" armature="0.05"/>
+                <joint name="chest_y" type="hinge" axis="0 1 0" range="-50 11" damping="24.00" armature="0.05"/>
+                <site name="chest_site" size="0.005" group="4"/>
+                <geom type="sphere" pos="0.1014 -0.0000 0.0026" size="0.1086" density="595.3"/>
+                <body name="FL_shoulder" pos="0.0962 0.1272 -0.0820">
+                  <joint name="FL_shoulder_z" type="hinge" axis="0 0 1" range="-31 43" damping="9.60" armature="0.02"/>
+                  <joint name="FL_shoulder_x" type="hinge" axis="1 0 0" range="-36 21" damping="9.60" armature="0.02"/>
+                  <joint name="FL_shoulder_y" type="hinge" axis="0 1 0" range="14 112" damping="9.60" armature="0.02"/>
+                  <geom type="capsule" fromto="0.0041 -0.0074 -0.0538 0.0064 -0.0116 -0.0842" size="0.0544" density="845.4"/>
+                  <body name="FL_elbow" pos="0.0106 -0.0189 -0.1380">
+                    <joint name="FL_elbow_z" type="hinge" axis="0 0 1" range="-55 30" damping="9.60" armature="0.02"/>
+                    <joint name="FL_elbow_x" type="hinge" axis="1 0 0" range="-69 28" damping="9.60" armature="0.02"/>
+                    <joint name="FL_elbow_y" type="hinge" axis="0 1 0" range="-140 6" damping="9.60" armature="0.02"/>
+                    <geom type="capsule" fromto="-0.0003 -0.0065 -0.0400 -0.0009 -0.0193 -0.1200" size="0.0405" density="1200.1"/>
+                    <body name="FL_wrist" pos="-0.0012 -0.0258 -0.1600">
+                      <joint name="FL_wrist_z" type="hinge" axis="0 0 1" range="-29 17" damping="9.60" armature="0.02"/>
+                      <joint name="FL_wrist_x" type="hinge" axis="1 0 0" range="-39 52" damping="9.60" armature="0.02"/>
+                      <joint name="FL_wrist_y" type="hinge" axis="0 1 0" range="-54 116" damping="9.60" armature="0.02"/>
+                      <geom type="capsule" fromto="0.0109 -0.0010 -0.0295 0.0212 -0.0019 -0.0573" size="0.0315" density="1563.9"/>
+                      <geom type="sphere" pos="0.0321 -0.0028 -0.0868" size="0.0250" density="1563.9"/>
+                      <site name="FL_toe_site" pos="0.0321 -0.0028 -0.0868" size="0.005" group="4"/>
+                    </body>
+                  </body>
+                </body>
+                <body name="FR_shoulder" pos="0.0962 -0.1272 -0.0820">
+                  <joint name="FR_shoulder_z" type="hinge" axis="0 0 1" range="-40 38" damping="9.60" armature="0.02"/>
+                  <joint name="FR_shoulder_x" type="hinge" axis="1 0 0" range="-23 23" damping="9.60" armature="0.02"/>
+                  <joint name="FR_shoulder_y" type="hinge" axis="0 1 0" range="17 125" damping="9.60" armature="0.02"/>
+                  <geom type="capsule" fromto="0.0041 0.0074 -0.0538 0.0064 0.0116 -0.0842" size="0.0544" density="845.4"/>
+                  <body name="FR_elbow" pos="0.0106 0.0189 -0.1380">
+                    <joint name="FR_elbow_z" type="hinge" axis="0 0 1" range="-22 37" damping="9.60" armature="0.02"/>
+                    <joint name="FR_elbow_x" type="hinge" axis="1 0 0" range="-28 38" damping="9.60" armature="0.02"/>
+                    <joint name="FR_elbow_y" type="hinge" axis="0 1 0" range="-133 -5" damping="9.60" armature="0.02"/>
+                    <geom type="capsule" fromto="-0.0003 0.0065 -0.0400 -0.0009 0.0193 -0.1200" size="0.0405" density="1200.1"/>
+                    <body name="FR_wrist" pos="-0.0012 0.0258 -0.1600">
+                      <joint name="FR_wrist_z" type="hinge" axis="0 0 1" range="-36 25" damping="9.60" armature="0.02"/>
+                      <joint name="FR_wrist_x" type="hinge" axis="1 0 0" range="-9 66" damping="9.60" armature="0.02"/>
+                      <joint name="FR_wrist_y" type="hinge" axis="0 1 0" range="-39 112" damping="9.60" armature="0.02"/>
+                      <geom type="capsule" fromto="0.0109 0.0010 -0.0295 0.0212 0.0019 -0.0573" size="0.0315" density="1563.9"/>
+                      <geom type="sphere" pos="0.0321 0.0028 -0.0868" size="0.0250" density="1563.9"/>
+                      <site name="FR_toe_site" pos="0.0321 0.0028 -0.0868" size="0.005" group="4"/>
+                    </body>
+                  </body>
+                </body>
+                <body name="neck" pos="0.1578 0.0000 0.0515">
+                  <joint name="neck_z" type="hinge" axis="0 0 1" range="-57 45" damping="7.20" armature="0.05"/>
+                  <joint name="neck_x" type="hinge" axis="1 0 0" range="-28 21" damping="7.20" armature="0.05"/>
+                  <joint name="neck_y" type="hinge" axis="0 1 0" range="-17 43" damping="7.20" armature="0.05"/>
+                  <geom type="sphere" pos="0.0639 -0.0000 -0.0140" size="0.0655" density="1277.1"/>
+                  <body name="head" pos="0.1279 -0.0000 -0.0280">
+                    <joint name="head_z" type="hinge" axis="0 0 1" range="-34 10" damping="7.20" armature="0.05"/>
+                    <joint name="head_x" type="hinge" axis="1 0 0" range="-27 13" damping="7.20" armature="0.05"/>
+                    <joint name="head_y" type="hinge" axis="0 1 0" range="-79 -9" damping="7.20" armature="0.05"/>
+                    <site name="head_site" size="0.005" group="4"/>
+                    <geom type="sphere" pos="0.0348 -0.0000 -0.0287" size="0.0452" density="5444.5"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RL_hip" pos="-0.0390 0.0768 -0.0397">
+        <joint name="RL_hip_z" type="hinge" axis="0 0 1" range="-26 14" damping="9.60" armature="0.02"/>
+        <joint name="RL_hip_x" type="hinge" axis="1 0 0" range="-26 17" damping="9.60" armature="0.02"/>
+        <joint name="RL_hip_y" type="hinge" axis="0 1 0" range="-58 36" damping="9.60" armature="0.02"/>
+        <geom type="capsule" fromto="0.0168 0.0048 -0.0577 0.0343 0.0097 -0.1179" size="0.0603" density="1052.0"/>
+        <body name="RL_stifle" pos="0.0511 0.0145 -0.1756">
+          <joint name="RL_stifle_z" type="hinge" axis="0 0 1" range="-13 27" damping="9.60" armature="0.02"/>
+          <joint name="RL_stifle_x" type="hinge" axis="1 0 0" range="-29 11" damping="9.60" armature="0.02"/>
+          <joint name="RL_stifle_y" type="hinge" axis="0 1 0" range="-16 103" damping="9.60" armature="0.02"/>
+          <geom type="capsule" fromto="-0.0113 -0.0023 -0.0383 -0.0342 -0.0068 -0.1156" size="0.0400" density="653.2"/>
+          <body name="RL_hock" pos="-0.0456 -0.0090 -0.1540">
+            <joint name="RL_hock_z" type="hinge" axis="0 0 1" range="-19 21" damping="9.60" armature="0.02"/>
+            <joint name="RL_hock_x" type="hinge" axis="1 0 0" range="-19 21" damping="9.60" armature="0.02"/>
+            <joint name="RL_hock_y" type="hinge" axis="0 1 0" range="-63 17" damping="9.60" armature="0.02"/>
+            <geom type="capsule" fromto="0.0048 0.0010 -0.0253 0.0181 0.0039 -0.0949" size="0.0258" density="1362.1"/>
+            <geom type="sphere" pos="0.0229 0.0049 -0.1203" size="0.0250" density="1362.1"/>
+            <site name="RL_toe_site" pos="0.0229 0.0049 -0.1203" size="0.005" group="4"/>
+          </body>
+        </body>
+      </body>
+      <body name="RR_hip" pos="-0.0390 -0.0768 -0.0397">
+        <joint name="RR_hip_z" type="hinge" axis="0 0 1" range="-11 29" damping="9.60" armature="0.02"/>
+        <joint name="RR_hip_x" type="hinge" axis="1 0 0" range="-13 32" damping="9.60" armature="0.02"/>
+        <joint name="RR_hip_y" type="hinge" axis="0 1 0" range="-64 29" damping="9.60" armature="0.02"/>
+        <geom type="capsule" fromto="0.0168 -0.0048 -0.0577 0.0343 -0.0097 -0.1179" size="0.0603" density="1052.0"/>
+        <body name="RR_stifle" pos="0.0511 -0.0145 -0.1756">
+          <joint name="RR_stifle_z" type="hinge" axis="0 0 1" range="-22 19" damping="9.60" armature="0.02"/>
+          <joint name="RR_stifle_x" type="hinge" axis="1 0 0" range="-20 20" damping="9.60" armature="0.02"/>
+          <joint name="RR_stifle_y" type="hinge" axis="0 1 0" range="-14 100" damping="9.60" armature="0.02"/>
+          <geom type="capsule" fromto="-0.0113 0.0023 -0.0383 -0.0342 0.0068 -0.1156" size="0.0400" density="653.2"/>
+          <body name="RR_hock" pos="-0.0456 0.0090 -0.1540">
+            <joint name="RR_hock_z" type="hinge" axis="0 0 1" range="-22 18" damping="9.60" armature="0.02"/>
+            <joint name="RR_hock_x" type="hinge" axis="1 0 0" range="-21 19" damping="9.60" armature="0.02"/>
+            <joint name="RR_hock_y" type="hinge" axis="0 1 0" range="-70 26" damping="9.60" armature="0.02"/>
+            <geom type="capsule" fromto="0.0048 -0.0010 -0.0253 0.0181 -0.0039 -0.0949" size="0.0258" density="1362.1"/>
+            <geom type="sphere" pos="0.0229 -0.0049 -0.1203" size="0.0250" density="1362.1"/>
+            <site name="RR_toe_site" pos="0.0229 -0.0049 -0.1203" size="0.005" group="4"/>
+          </body>
+        </body>
+      </body>
+      <body name="tail0" pos="-0.0778 0.0000 -0.0506">
+        <joint name="tail0_z" type="hinge" axis="0 0 1" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+        <joint name="tail0_x" type="hinge" axis="1 0 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+        <joint name="tail0_y" type="hinge" axis="0 1 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+        <geom type="sphere" pos="0.0000 0.0000 0.0000" size="0.0200" density="26.7"/>
+        <body name="tail1" pos="-0.0780 -0.0000 -0.0110">
+          <joint name="tail1_z" type="hinge" axis="0 0 1" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+          <joint name="tail1_x" type="hinge" axis="1 0 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+          <joint name="tail1_y" type="hinge" axis="0 1 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+          <geom type="sphere" pos="0.0066 -0.0000 -0.0018" size="0.0466" density="272.7"/>
+          <body name="tail2" pos="-0.0376 -0.0000 0.0035">
+            <joint name="tail2_z" type="hinge" axis="0 0 1" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+            <joint name="tail2_x" type="hinge" axis="1 0 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+            <joint name="tail2_y" type="hinge" axis="0 1 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+            <geom type="sphere" pos="-0.0245 -0.0000 0.0037" size="0.0513" density="599.5"/>
+            <body name="tail3" pos="-0.0489 -0.0000 0.0074">
+              <joint name="tail3_z" type="hinge" axis="0 0 1" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+              <joint name="tail3_x" type="hinge" axis="1 0 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+              <joint name="tail3_y" type="hinge" axis="0 1 0" range="-60 60" stiffness="0.3" damping="0.02" armature="0.001"/>
+              <geom type="capsule" fromto="-0.0863 -0.0000 0.0108 -0.1633 0.0000 0.0205" size="0.0268" density="566.0"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="spine1_z" joint="spine1_z" ctrlrange="-180.0 180.0"/>
+    <motor name="spine1_x" joint="spine1_x" ctrlrange="-180.0 180.0"/>
+    <motor name="spine1_y" joint="spine1_y" ctrlrange="-180.0 180.0"/>
+    <motor name="spine2_z" joint="spine2_z" ctrlrange="-180.0 180.0"/>
+    <motor name="spine2_x" joint="spine2_x" ctrlrange="-180.0 180.0"/>
+    <motor name="spine2_y" joint="spine2_y" ctrlrange="-180.0 180.0"/>
+    <motor name="spine3_z" joint="spine3_z" ctrlrange="-180.0 180.0"/>
+    <motor name="spine3_x" joint="spine3_x" ctrlrange="-180.0 180.0"/>
+    <motor name="spine3_y" joint="spine3_y" ctrlrange="-180.0 180.0"/>
+    <motor name="spine4_z" joint="spine4_z" ctrlrange="-180.0 180.0"/>
+    <motor name="spine4_x" joint="spine4_x" ctrlrange="-180.0 180.0"/>
+    <motor name="spine4_y" joint="spine4_y" ctrlrange="-180.0 180.0"/>
+    <motor name="chest_z" joint="chest_z" ctrlrange="-180.0 180.0"/>
+    <motor name="chest_x" joint="chest_x" ctrlrange="-180.0 180.0"/>
+    <motor name="chest_y" joint="chest_y" ctrlrange="-180.0 180.0"/>
+    <motor name="FL_shoulder_z" joint="FL_shoulder_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_shoulder_x" joint="FL_shoulder_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_shoulder_y" joint="FL_shoulder_y" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_elbow_z" joint="FL_elbow_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_elbow_x" joint="FL_elbow_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_elbow_y" joint="FL_elbow_y" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_wrist_z" joint="FL_wrist_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_wrist_x" joint="FL_wrist_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FL_wrist_y" joint="FL_wrist_y" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_shoulder_z" joint="FR_shoulder_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_shoulder_x" joint="FR_shoulder_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_shoulder_y" joint="FR_shoulder_y" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_elbow_z" joint="FR_elbow_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_elbow_x" joint="FR_elbow_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_elbow_y" joint="FR_elbow_y" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_wrist_z" joint="FR_wrist_z" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_wrist_x" joint="FR_wrist_x" ctrlrange="-120.0 120.0"/>
+    <motor name="FR_wrist_y" joint="FR_wrist_y" ctrlrange="-120.0 120.0"/>
+    <motor name="neck_z" joint="neck_z" ctrlrange="-60.0 60.0"/>
+    <motor name="neck_x" joint="neck_x" ctrlrange="-60.0 60.0"/>
+    <motor name="neck_y" joint="neck_y" ctrlrange="-60.0 60.0"/>
+    <motor name="head_z" joint="head_z" ctrlrange="-60.0 60.0"/>
+    <motor name="head_x" joint="head_x" ctrlrange="-60.0 60.0"/>
+    <motor name="head_y" joint="head_y" ctrlrange="-60.0 60.0"/>
+    <motor name="RL_hip_z" joint="RL_hip_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_hip_x" joint="RL_hip_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_hip_y" joint="RL_hip_y" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_stifle_z" joint="RL_stifle_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_stifle_x" joint="RL_stifle_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_stifle_y" joint="RL_stifle_y" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_hock_z" joint="RL_hock_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_hock_x" joint="RL_hock_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RL_hock_y" joint="RL_hock_y" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hip_z" joint="RR_hip_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hip_x" joint="RR_hip_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hip_y" joint="RR_hip_y" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_stifle_z" joint="RR_stifle_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_stifle_x" joint="RR_stifle_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_stifle_y" joint="RR_stifle_y" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hock_z" joint="RR_hock_z" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hock_x" joint="RR_hock_x" ctrlrange="-120.0 120.0"/>
+    <motor name="RR_hock_y" joint="RR_hock_y" ctrlrange="-120.0 120.0"/>
+    </actuator>
+</mujoco>
