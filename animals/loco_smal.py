@@ -1,7 +1,7 @@
 """LocoMuJoCo environment for the SMAL ragdolls (build_smal_ragdoll.py), CPU and MJX, plus a Trajectory builder from the
 fitted SMAL motion (smal_ref.py output).  Lets LocoMuJoCo's AMP / GAIL / PPO run on the animal bodies.
    python -I loco_smal.py dog          # smoke test: build env, load the pace trajectory, step, create expert dataset"""
-import os, sys, numpy as np, mujoco
+import os, re, sys, numpy as np, mujoco
 from mujoco import MjSpec
 import jax.numpy as jnp
 from loco_mujoco.core import ObservationType
@@ -10,12 +10,27 @@ from loco_mujoco.core.utils import info_property
 from loco_mujoco.core.trajectory import Trajectory, TrajectoryInfo, TrajectoryData, TrajectoryModel
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+NOTAIL = os.environ.get('SMAL_NOTAIL', '0') == '1'          # SMAL_NOTAIL=1: weld the passive tail (12 hinges) -> ~1.7x faster MJX; reference qpos/qvel are sliced to match
+def _strip_tail(xml_text): return re.sub(r'^\s*<joint name="tail\d+_[xyz]"[^\n]*\n', '', xml_text, flags=re.M)
+def xml_path(animal):
+    path = f'{HERE}/smal_{animal}.xml'
+    if not NOTAIL: return path
+    out = f'{HERE}/smal_{animal}_notail.xml'
+    open(out, 'w').write(_strip_tail(open(path).read())); return out
+def _drop_tail(animal, qpos, qvel_hinge):
+    """Remove the tail hinges' columns from reference qpos (root 7 + hinges) and hinge qvel (no root)."""
+    full = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml'); names = [mujoco.mj_id2name(full, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(full.njnt)]
+    tail = [i for i, n in enumerate(names) if n and n.startswith('tail')]
+    qd = [int(full.jnt_qposadr[i]) for i in tail]; vd = [int(full.jnt_dofadr[i]) - 6 for i in tail]
+    return np.delete(qpos, qd, axis=-1), np.delete(qvel_hinge, vd, axis=-1)
+
 def make_classes(animal):
-    xml = f'{HERE}/smal_{animal}.xml'; meta = np.load(f'{HERE}/smal_{animal}_meta.npz'); NAME = list(meta['names'])
+    xml = xml_path(animal); meta = np.load(f'{HERE}/smal_{animal}_meta.npz'); NAME = list(meta['names'])
     m = mujoco.MjModel.from_xml_path(xml)
     hinges = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, i) for i in range(1, m.njnt)]
     motors = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
     ref = np.load(f'{HERE}/ref_smal_{animal}_pace.npz'); q_init = ref['qpos'][0].astype(float)
+    if NOTAIL: q_init = _drop_tail(animal, q_init[None], ref['qvel'][:1])[0][0]
 
     class SmalCPU(BaseRobotQuadruped):
         mjx_enabled = False
@@ -67,7 +82,9 @@ def make_classes(animal):
 
     class SmalMJX(SmalCPU):
         mjx_enabled = True
-        def __init__(self, timestep=0.002, n_substeps=10, **kwargs):
+        def __init__(self, timestep=None, n_substeps=None, **kwargs):
+            n_substeps = int(os.environ.get('SMAL_SUBSTEPS', 10)) if n_substeps is None else n_substeps          # SMAL_SUBSTEPS=5 -> 0.004 s physics step, same 50 Hz control
+            timestep = 0.02 / n_substeps if timestep is None else timestep
             if 'model_option_conf' not in kwargs: kwargs['model_option_conf'] = dict(iterations=8, ls_iterations=12, cone=mujoco.mjtCone.mjCONE_PYRAMIDAL, impratio=1, disableflags=mujoco.mjtDisableBit.mjDSBL_EULERDAMP)
             super().__init__(timestep=timestep, n_substeps=n_substeps, **kwargs)
 
@@ -77,8 +94,10 @@ def make_classes(animal):
 
 def make_trajectory(animal, clip='pace'):
     """Trajectory from ref_smal_<animal>_<clip>.npz (qpos/qvel at the clip's rate)."""
-    m = mujoco.MjModel.from_xml_path(f'{HERE}/smal_{animal}.xml'); ref = np.load(f'{HERE}/ref_smal_{animal}_{clip}.npz')
-    qpos = ref['qpos'].astype(float); qvel = np.concatenate([ref['root_vel'], np.zeros((len(qpos), 3)), ref['qvel']], 1).astype(float)
+    m = mujoco.MjModel.from_xml_path(xml_path(animal)); ref = np.load(f'{HERE}/ref_smal_{animal}_{clip}.npz')
+    qpos = ref['qpos'].astype(float); qvh = ref['qvel'].astype(float)
+    if NOTAIL: qpos, qvh = _drop_tail(animal, qpos, qvh)
+    qvel = np.concatenate([ref['root_vel'], np.zeros((len(qpos), 3)), qvh], 1).astype(float)
     # root angular velocity from the quaternion sequence
     from scipy.spatial.transform import Rotation as Rot
     R = Rot.from_quat(qpos[:, [4, 5, 6, 3]]); dt = float(ref['dt'])
