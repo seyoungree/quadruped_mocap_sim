@@ -38,7 +38,7 @@ def make_classes(animal):
             spec = MjSpec.from_file(xml) if spec is None else (MjSpec.from_file(spec) if not isinstance(spec, MjSpec) else spec)
             observation_spec = self._get_observation_specification(spec) if observation_spec is None else self.parse_observation_spec(observation_spec)
             actuation_spec = self._get_action_specification(spec) if actuation_spec is None else actuation_spec
-            kwargs.setdefault('timestep', 0.002); kwargs.setdefault('n_substeps', 10)                  # 50 Hz control on CPU and MJX alike
+            _ns = int(os.environ.get('SMAL_SUBSTEPS', 10)); kwargs.setdefault('timestep', 0.02 / _ns); kwargs.setdefault('n_substeps', _ns)                  # 50 Hz control on CPU and MJX alike
             kwargs.setdefault('init_state_type', 'DefaultInitialStateHandler')
             if kwargs['init_state_type'] == 'DefaultInitialStateHandler' and kwargs.get('init_state_params') is None:
                 kwargs['init_state_params'] = dict(qpos_init=self.init_qpos, qvel_init=self.init_qvel)
