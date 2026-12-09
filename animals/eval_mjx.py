@@ -73,4 +73,6 @@ if task == 'clip' and len(clips) > 1:                     # per-clip breakdown: 
         rq, _, rdt = refs[k]; rspeed = np.linalg.norm(rq[-1, :2] - rq[0, :2]) / ((len(rq) - 1) * rdt); _, rjerk = _smooth(rq[:, 7:], rdt)
         sp = [np.linalg.norm(Qs[length[i] - 1, i, :2] - Qs[0, i, :2]) / max((length[i] - 1) * env.dt, 1e-6) for i in b if length[i] > 1]
         jk = [_smooth(Qs[:length[i], i, 7:], env.dt)[1] for i in b if length[i] > 5]
+        bi = int(b[np.argmax(length[b])]); qc = loco_smal.full_qpos(a.animal, Qs[:length[bi], bi])     # longest episode of this clip, for a per-gait video
+        np.save(f'{a.run}/eval_mjx_qpos{"_" + a.tag if a.tag else ""}_{c}.npy', qc)
         print(f'   clip {c:11s} {len(b):3d} eps | speed {np.mean(sp):.2f} m/s (ref {rspeed:.2f}) | fell {100 * fell[b].mean():3.0f}% | jerk {np.mean(jk) / rjerk if jk else float("nan"):.1f}x ref', flush=True)
