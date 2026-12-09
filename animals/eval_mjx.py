@@ -60,3 +60,17 @@ if len(q) > 4:
     rf = np.load(f'{loco_smal.HERE}/ref_smal_{a.animal}_{clip.split(",")[0]}.npz'); racc, rjerk = _smooth(rf['qpos'][:, 7:], float(rf['dt']))
     print(f'smoothness: joint acc {acc:.0f} deg/s^2 ({acc / racc:.1f}x ref), jerk {jerk:.0f} deg/s^3 ({jerk / rjerk:.1f}x ref)', flush=True)
 print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {qf}  {q.shape} at {1 / env.dt:.0f} Hz')
+
+clips = [c.strip() for c in clip.split(',') if c.strip()]
+if task == 'clip' and len(clips) > 1:                     # per-clip breakdown: which clip each episode started in (nearest reference frame), speed, falls, smoothness
+    Qs = np.stack(Q); refs = [loco_smal._load_clip(a.animal, c) for c in clips]
+    allq = np.concatenate([r[0][:, 7:] for r in refs]); owner = np.concatenate([np.full(len(r[0]), k) for k, r in enumerate(refs)])
+    cid = owner[np.argmin(((Qs[0][:, None, 7:] - allq[None]) ** 2).sum(-1), axis=1)]
+    print('per-clip:', flush=True)
+    for k, c in enumerate(clips):
+        b = np.where(cid == k)[0]
+        if not len(b): continue
+        rq, _, rdt = refs[k]; rspeed = np.linalg.norm(rq[-1, :2] - rq[0, :2]) / ((len(rq) - 1) * rdt); _, rjerk = _smooth(rq[:, 7:], rdt)
+        sp = [np.linalg.norm(Qs[length[i] - 1, i, :2] - Qs[0, i, :2]) / max((length[i] - 1) * env.dt, 1e-6) for i in b if length[i] > 1]
+        jk = [_smooth(Qs[:length[i], i, 7:], env.dt)[1] for i in b if length[i] > 5]
+        print(f'   clip {c:11s} {len(b):3d} eps | speed {np.mean(sp):.2f} m/s (ref {rspeed:.2f}) | fell {100 * fell[b].mean():3.0f}% | jerk {np.mean(jk) / rjerk if jk else float("nan"):.1f}x ref', flush=True)
