@@ -12,11 +12,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 NOTAIL = os.environ.get('SMAL_NOTAIL', '0') == '1'          # SMAL_NOTAIL=1: weld the passive tail (12 hinges) -> ~1.7x faster MJX; reference qpos/qvel are sliced to match
 def _strip_tail(xml_text): return re.sub(r'^\s*<joint name="tail\d+_[xyz]"[^\n]*\n', '', xml_text, flags=re.M)
+PD = os.environ.get('SMAL_PD', '0') == '1'      # SMAL_PD=1: actions are joint-angle targets (MuJoCo position servos, PD every physics step) instead of torques
+PD_SCALE = float(os.environ.get('SMAL_PD_SCALE', 1.0))   # multiplies the kp/kd of smal_<animal>_tables.npz
+def _to_pd(xml_text, animal):
+    """<motor> torque actuators -> <position> servos with the kp/kd/effort tables of build_smal_ragdoll.py.
+    ctrlrange = the joint's range (inheritrange), output torque clipped to the old motor limit."""
+    t = np.load(f'{HERE}/smal_{animal}_tables.npz'); gains = {str(n): (float(kp), float(kd), float(e)) for n, kp, kd, e in zip(t['names'], t['kp'], t['kd'], t['eff'])}
+    def rep(mt):
+        name, joint = mt.group(1), mt.group(2); kp, kd, e = gains[name]
+        return (f'<position name="{name}" joint="{joint}" kp="{kp * PD_SCALE:.2f}" kv="{kd * PD_SCALE:.3f}" inheritrange="1" '
+                f'forcelimited="true" forcerange="-{e:.1f} {e:.1f}"/>')
+    return re.sub(r'<motor name="([^"]+)" joint="([^"]+)" ctrlrange="[^"]*"/>', rep, xml_text)
 def xml_path(animal):
     path = f'{HERE}/smal_{animal}.xml'
-    if not NOTAIL: return path
-    out = f'{HERE}/smal_{animal}_notail.xml'
-    open(out, 'w').write(_strip_tail(open(path).read())); return out
+    if not NOTAIL and not PD: return path
+    s = open(path).read()
+    if NOTAIL: s = _strip_tail(s)
+    if PD: s = _to_pd(s, animal)
+    out = f'{HERE}/smal_{animal}{"_notail" if NOTAIL else ""}{"_pd" if PD else ""}.xml'
+    open(out, 'w').write(s); return out
 BODY_CONTACT = os.environ.get('SMAL_BODY_CONTACT', '0') == '1'   # SMAL_BODY_CONTACT=1: every body capsule collides with the floor in MJX too (no sinking through the ground)
 MIN_HEIGHT = float(os.environ.get('SMAL_MIN_HEIGHT', 0.5))     # episode ends when the pelvis drops below this fraction of its standing height
 MATCH_MJX = os.environ.get('SMAL_MATCH_MJX', '0') == '1'   # SMAL_MATCH_MJX=1: CPU env uses the MJX collision set (paws/feet only) and solver settings
@@ -172,6 +186,43 @@ try:
 except ImportError:
     pass
 
+CONTACT_TERM = os.environ.get('SMAL_CONTACT_TERM', '0') == '1'   # SMAL_CONTACT_TERM=1: an episode also ends when any body part other than the lower legs/paws touches the floor
+def _register_contact_handler():
+    from loco_mujoco.core.terminal_state_handler.base import TerminalStateHandler
+    if 'BodyContactTerminalStateHandler' in TerminalStateHandler.registered: return
+    from loco_mujoco.core.terminal_state_handler.height import HeightBasedTerminalStateHandler
+    class BodyContactTerminalStateHandler(HeightBasedTerminalStateHandler):
+        """Pelvis-height check plus: the lowest point of every capsule/sphere that is not on a lower leg / paw must stay
+        above the floor (+margin). Stops 'sit down and wait' policies. Works on CPU MuJoCo and MJX (geom poses only)."""
+        def __init__(self, env, margin=0.01, **kw):
+            super().__init__(env, **kw)
+            m = env._model
+            feet = {mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, b) for b in ('FL_wrist', 'FR_wrist', 'RL_hock', 'RR_hock')}
+            ok = (int(mujoco.mjtGeom.mjGEOM_SPHERE), int(mujoco.mjtGeom.mjGEOM_CAPSULE))
+            ids = [g for g in range(m.ngeom) if int(m.geom_bodyid[g]) != 0 and int(m.geom_bodyid[g]) not in feet and int(m.geom_type[g]) in ok
+                   and not mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, int(m.geom_bodyid[g])).startswith('tail')]   # the tail may drag
+            self._gid = np.array(ids, dtype=int); self._r = np.array(m.geom_size[ids, 0])
+            self._hl = np.where(np.array(m.geom_type[ids]) == int(mujoco.mjtGeom.mjGEOM_CAPSULE), np.array(m.geom_size[ids, 1]), 0.0); self._margin = margin
+        def _violations(self, data):
+            v = super()._violations(data)
+            xp = np if isinstance(data.geom_xpos, np.ndarray) else jnp
+            z = data.geom_xpos[self._gid, 2] - self._r - self._hl * xp.abs(data.geom_xmat.reshape(-1, 9)[self._gid, 8])
+            return v + [(self._margin - xp.min(z), self.soft_temperature_m)]
+    BodyContactTerminalStateHandler.register()
+
+CONTROL = os.environ.get('SMAL_CONTROL', 'torque')   # SMAL_CONTROL=pd: the policy outputs joint-angle targets (offsets in rad from the clip's mean pose), a PD controller makes the torque
+def _pd_kw(animal):
+    """LocoMuJoCo PDControl: torque = kp (target - q) - kd dq, clipped to the motor's torque limit, run at the 500 Hz simulation rate.
+    target = nominal + action, action in [-1, 1] rad; nominal = mean pose of the reference clip; kp/kd from build_smal_ragdoll.py (smal_<animal>_meta.npz)."""
+    meta = np.load(f'{HERE}/smal_{animal}_meta.npz'); m = mujoco.MjModel.from_xml_path(xml_path(animal))
+    ref = np.load(f'{HERE}/ref_smal_{animal}_pace.npz'); q = ref['qpos'].astype(float)
+    if NOTAIL: q = _drop_tail(animal, q, ref['qvel'][:, 6:] if ref['qvel'].shape[-1] == m.nv + 0 else ref['qvel'])[0]
+    assert q.shape[-1] == m.nq, (q.shape, m.nq)
+    adr = [int(m.jnt_qposadr[int(m.actuator_trnid[i, 0])]) for i in range(m.nu)]
+    kd_scale = float(os.environ.get('SMAL_PD_KD_SCALE', 1.0))
+    return dict(control_type='PDControl', control_params=dict(p_gain=meta['kp'].astype(float), d_gain=meta['kd'].astype(float) * kd_scale,
+                nominal_joint_positions=q[:, adr].mean(0), scale_action_to_jnt_limits=False))
+
 def make_env(animal, algo, task='clip', clip='pace', mjx=True):
     """The env train_smal.py trains in (also used by the eval scripts, so they always match).
     task 'clip': PPO tracks the clip (MimicReward) / AMP matches the clip's root velocity.
@@ -181,13 +232,17 @@ def make_env(animal, algo, task='clip', clip='pace', mjx=True):
     from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
     name = f'{"Mjx" if mjx else ""}Smal{animal.capitalize()}'; traj = make_trajectory(animal, clip)
     kw = dict(init_state_type='TrajInitialStateHandler')
+    if CONTROL == 'pd': kw.update(_pd_kw(animal))
     if task == 'cmd':
         assert algo == 'amp', 'the commanded-velocity task is for AMP'
         use_command_ranges()
         w = float(os.environ.get('SMAL_TRACK_W', 1.0))     # reward = exp(-w * mean sq. velocity error); LocoMuJoCo's default 10 gives ~0 reward (no gradient) beyond ~0.5 m/s error
+        wy = float(os.environ.get('SMAL_YAW_SUM', 1.0))     # weight of the yaw-rate term (it pays even when the dog stands still)
+        if CONTACT_TERM: _register_contact_handler()
         return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityGoalReward',
-                                     reward_params=dict(tracking_w_exp_xy=w, tracking_w_exp_yaw=w),
-                                     goal_type='GoalRandomRootVelocity', terminal_state_type='HeightBasedTerminalStateHandler', **kw)
+                                     reward_params=dict(tracking_w_exp_xy=w, tracking_w_exp_yaw=w, tracking_w_sum_yaw=wy),
+                                     goal_type='GoalRandomRootVelocity',
+                                     terminal_state_type='BodyContactTerminalStateHandler' if CONTACT_TERM else 'HeightBasedTerminalStateHandler', **kw)
     if algo == 'ppo':                                                                  # mimic reward needs site/body kinematics in the trajectory
         from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion
         traj = extend_motion(f'Smal{animal.capitalize()}', OmegaConf.create(dict(env_params={})), traj, False)
