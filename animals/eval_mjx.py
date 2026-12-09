@@ -52,4 +52,11 @@ else:
     print(f'{head} | speed {speed.mean():.2f} m/s (ref {ref_speed:.2f}) | pelvis height {zmean.mean():.3f} m (ref {ref_z:.3f})', flush=True)
 best = int(np.argmax(length)); q = loco_smal.full_qpos(a.animal, np.stack(Q)[: length[best], best])
 qf = f'{a.run}/eval_mjx_qpos{"_" + a.tag if a.tag else ""}.npy'; np.save(qf, q)
+def _smooth(qh, dt):                                     # mean |joint acceleration| (deg/s^2) and |jerk| (deg/s^3) over the moving hinges
+    qh = qh[:, np.abs(qh).sum(0) > 0]
+    return np.degrees(np.abs(np.diff(qh, 2, axis=0))).mean() / dt**2, np.degrees(np.abs(np.diff(qh, 3, axis=0))).mean() / dt**3
+if len(q) > 4:
+    acc, jerk = _smooth(q[:, 7:], env.dt)
+    rf = np.load(f'{loco_smal.HERE}/ref_smal_{a.animal}_{clip.split(",")[0]}.npz'); racc, rjerk = _smooth(rf['qpos'][:, 7:], float(rf['dt']))
+    print(f'smoothness: joint acc {acc:.0f} deg/s^2 ({acc / racc:.1f}x ref), jerk {jerk:.0f} deg/s^3 ({jerk / rjerk:.1f}x ref)', flush=True)
 print(f'saved episode {best} ({length[best] * env.dt:.2f} s, {"fell" if fell[best] else "no fall"}) -> {qf}  {q.shape} at {1 / env.dt:.0f} Hz')

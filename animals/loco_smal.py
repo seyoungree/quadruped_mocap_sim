@@ -245,7 +245,9 @@ def make_env(animal, algo, task='clip', clip='pace', mjx=True):
                                      terminal_state_type='BodyContactTerminalStateHandler' if CONTACT_TERM else 'HeightBasedTerminalStateHandler', **kw)
     if algo == 'ppo':                                                                  # mimic reward needs site/body kinematics in the trajectory
         from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion
-        traj = extend_motion(f'Smal{animal.capitalize()}', OmegaConf.create(dict(env_params={})), traj, False)
+        clips = [c.strip() for c in clip.split(',') if c.strip()]     # extend_motion takes one trajectory at a time
+        parts = [extend_motion(f'Smal{animal.capitalize()}', OmegaConf.create(dict(env_params={})), make_trajectory(animal, c), False) for c in clips]
+        traj = parts[0] if len(parts) == 1 else Trajectory.concatenate(parts)
         return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='MimicReward', goal_type='GoalTrajMimic',
                                      terminal_state_type='RootPoseTrajTerminalStateHandler', **kw)
     return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityTrajReward', goal_type='GoalTrajRootVelocity',
