@@ -184,7 +184,9 @@ def make_env(animal, algo, task='clip', clip='pace', mjx=True):
     if task == 'cmd':
         assert algo == 'amp', 'the commanded-velocity task is for AMP'
         use_command_ranges()
+        w = float(os.environ.get('SMAL_TRACK_W', 1.0))     # reward = exp(-w * mean sq. velocity error); LocoMuJoCo's default 10 gives ~0 reward (no gradient) beyond ~0.5 m/s error
         return ImitationFactory.make(name, custom_dataset_conf=CustomDatasetConf(traj), reward_type='TargetVelocityGoalReward',
+                                     reward_params=dict(tracking_w_exp_xy=w, tracking_w_exp_yaw=w),
                                      goal_type='GoalRandomRootVelocity', terminal_state_type='HeightBasedTerminalStateHandler', **kw)
     if algo == 'ppo':                                                                  # mimic reward needs site/body kinematics in the trajectory
         from loco_mujoco.datasets.humanoids.LAFAN1.load import extend_motion

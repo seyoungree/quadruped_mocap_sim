@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 p = argparse.ArgumentParser(); p.add_argument('animal', nargs='?', default='dog'); p.add_argument('--algo', choices=['ppo', 'amp'], default='amp')
 p.add_argument('--smoke', action='store_true'); p.add_argument('--steps', type=float, default=1e8); p.add_argument('--envs', type=int, default=1024); p.add_argument('--num_steps', type=int, default=32)
 p.add_argument('--out', default=None); p.add_argument('--chunks', type=int, default=20); p.add_argument('--clip', default='pace'); p.add_argument('--vel_weight', type=float, default=0.3); p.add_argument('--seed', type=int, default=0)
-p.add_argument('--task', choices=['clip', 'cmd'], default='clip')       # cmd: AMP on all --clip clips with a random commanded velocity
+p.add_argument('--task', choices=['clip', 'cmd'], default='clip'); p.add_argument('--disc_lr', type=float, default=1e-4)       # cmd: AMP on all --clip clips with a random commanded velocity
 a = p.parse_args()
 import loco_smal
 from loco_mujoco.task_factories import ImitationFactory, CustomDatasetConf
@@ -26,7 +26,7 @@ common = dict(task_factory=dict(name='ImitationFactory'), env_params=dict(env_na
               update_epochs=4, num_minibatches=4, gamma=0.99, gae_lambda=0.95, clip_eps=0.2, ent_coef=0.0, vf_coef=0.5,
               normalize_env=True, n_seeds=1, debug=False, validation=dict(active=False, num=1, num_steps=200, num_envs=4))
 if a.algo == 'amp':
-    common.update(disc_lr=1e-4, n_disc_epochs=2, disc_minibatch_size=min(1024, a.envs * a.num_steps // 2), disc_ent_coef=0.0, proportion_env_reward=a.vel_weight)
+    common.update(disc_lr=a.disc_lr, n_disc_epochs=2, disc_minibatch_size=min(1024, a.envs * a.num_steps // 2), disc_ent_coef=0.0, proportion_env_reward=a.vel_weight)
 config = OmegaConf.create(dict(experiment=common)); Algo = AMPJax if a.algo == 'amp' else PPOJax
 agent_conf = Algo.init_agent_conf(env, config)
 if a.task == 'cmd':                                                               # the discriminator must not see the command (expert data has none)
@@ -53,4 +53,6 @@ for c in range(a.chunks):                                                       
     log.write(f'{c+1},{steps},{el:.0f},{steps/el:.0f},{ep_len:.2f},{ep_ret:.3f}\n'); log.flush()
     np.savez(f'{out_dir}/metrics.npz', **{kk: np.concatenate([np.asarray(x).reshape(-1) for x in v]) for kk, v in hist.items()})
     Algo.save_agent(out_dir, agent_conf, agent_state)
+    import glob, shutil; os.makedirs(f'{out_dir}/ckpt', exist_ok=True)                  # keep every chunk's agent, not only the latest
+    for f in glob.glob(f'{out_dir}/*_saved.pkl'): shutil.copy(f, f'{out_dir}/ckpt/chunk_{c+1:02d}_' + os.path.basename(f))
 print(f'trained {int(a.steps)} steps in {time.time()-t0:.0f} s ({int(a.steps)/(time.time()-t0):.0f} steps/s)', flush=True); print('saved', out_dir)

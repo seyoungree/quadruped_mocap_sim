@@ -2,14 +2,14 @@
 (for render_skinned.py and gait_analysis.py).   python -I eval_smal.py <run_dir> [--episodes 5] [--seconds 10]"""
 import os, sys, glob, argparse, json, numpy as np, jax, jax.numpy as jnp
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=256); p.add_argument('--tag', default=''); p.add_argument('--seconds', type=float, default=10); p.add_argument('--stochastic', action='store_true'); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
+p = argparse.ArgumentParser(); p.add_argument('run'); p.add_argument('--episodes', type=int, default=256); p.add_argument('--tag', default=''); p.add_argument('--ckpt', default=None); p.add_argument('--seconds', type=float, default=10); p.add_argument('--stochastic', action='store_true'); p.add_argument('--animal', default='dog'); p.add_argument('--clip', default='pace')
 a = p.parse_args()
 RA = json.load(open(f'{a.run}/run_args.json')) if os.path.exists(f'{a.run}/run_args.json') else {}   # written by train_smal.py: task, clips, SMAL_* settings
 for k, v in RA.get('env_vars', {}).items(): os.environ.setdefault(k, v)
 task = RA.get('task', 'clip'); clip = RA.get('clip', a.clip)
 import loco_smal
 from loco_mujoco.algorithms import AMPJax, PPOJax
-pkl = glob.glob(f'{a.run}/*_saved.pkl')[0]; Algo = PPOJax if 'PPO' in os.path.basename(pkl) else AMPJax
+pkl = a.ckpt or glob.glob(f'{a.run}/*_saved.pkl')[0]; Algo = PPOJax if 'PPO' in os.path.basename(pkl) else AMPJax
 agent_conf, agent_state = Algo.load_agent(pkl); algo = 'ppo' if Algo is PPOJax else 'amp'
 env, traj = loco_smal.make_env(a.animal, algo, task, clip)
 from loco_mujoco.algorithms.common.policies import PPOPolicy
